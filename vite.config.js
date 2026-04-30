@@ -1,0 +1,34 @@
+import { defineConfig } from 'vite';
+import laravel from 'laravel-vite-plugin';
+import vue from '@vitejs/plugin-vue';
+import i18n from 'laravel-vue-i18n/vite';
+
+export default defineConfig({
+    plugins: [
+        laravel({
+            input: ['resources/css/app.css', 'resources/js/app.js'],
+            refresh: true,
+        }),
+        vue({
+            template: {
+                transformAssetUrls: {
+                    base: null,
+                    includeAbsolute: false,
+                },
+            },
+
+        }),
+         i18n(), // ✅ إضافة البلاجن
+    
+    ],
+    resolve: {
+        alias: {
+            '@': '/resources/js',
+            '~': '/node_modules',
+        },
+    },
+    // إضافة لتحسين التوافق
+    optimizeDeps: {
+        include: ['element-plus', '@element-plus/icons-vue', 'flowbite'],
+    },
+});

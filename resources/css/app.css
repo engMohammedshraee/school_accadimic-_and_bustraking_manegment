@@ -1,0 +1,33 @@
+/* Element Plus CSS */
+@import 'element-plus/dist/index.css';
+
+/* Tailwind CSS */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Flowbite CSS (يأتي مع JS) */
+/* Flowbite يعمل تلقائياً بعد استيراد الحزمة */
+
+/* تخصيصات مخصصة */
+.rotate-180 {
+    transform: rotate(180deg);
+}
+
+/* حل تعارضات محتملة بين Tailwind و Element Plus */
+.el-button {
+    @apply font-medium;
+}
+
+.el-menu {
+    @apply border-0;
+}
+
+/* تحسينات للوضع الداكن */
+.dark .el-card {
+    @apply bg-gray-800 border-gray-700;
+}
+
+.dark .el-input__inner {
+    @apply bg-gray-700 border-gray-600 text-white;
+}
