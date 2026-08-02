@@ -42,7 +42,7 @@ class AttendanceService
             $request->session()->flash('flash.bannerStyle', 'success'); // أو 'danger' في حالة الخطأ
             return redirect()->back();
         } else {
-            $request->session()->flash('flash.banner', '   لم يتم رفع التحضير');
+            $request->session()->flash('flash.banner', '   لم يتم رفع التحضير'.$storeattendance['message']);
             $request->session()->flash('flash.bannerStyle', 'danger'); // أو 'danger' في حالة الخطأ
             return redirect()->back();
         }

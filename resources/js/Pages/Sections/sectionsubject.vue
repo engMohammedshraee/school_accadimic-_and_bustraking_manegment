@@ -221,7 +221,7 @@
                                             <div class="w-10 h-10 rounded-lg flex items-center justify-center"
                                                 :class="getSubjectColor(subject.name)">
                                                 <span class="text-white font-bold">{{ getSubjectInitial(subject.name)
-                                                    }}</span>
+                                                }}</span>
                                             </div>
                                         </div>
                                         <div>
@@ -294,91 +294,51 @@
                                 <!-- Actions -->
                                 <td class="px-6 py-4">
                                     <div class="flex items-center gap-2">
-                                          <el-dropdown
-                                                                        trigger="click"
-                                                                        dir="rtl"
-                                                                    >
-                                                                        <el-button
-                                                                            type="primary"
-                                                                        >
-                                                                            العمليات
-                                                                            <el-icon
-                                                                                class="el-icon--right"
-                                                                                ><arrow-down
-                                                                            /></el-icon>
-                                                                        </el-button>
-                                                                        <template
-                                                                            #dropdown
-                                                                        >
-                                                                            <el-dropdown-menu
-                                                                                dir="rtl"
-                                                                            >
-                                                                                <el-dropdown-item>
-                                                                                    <Link
-                                                                                        :href="
-                                                                                            route(
-                                                                                                'subjects.subjectassigment',
-                                                                                            )
-                                                                                        "
-                                                                                        class="p-2 text-amber-600 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-900/30 rounded-xl"
-                                                                                        title=" اضافة مواد للشعبة"
-                                                                                    >
-                                                                                        <svg
-                                                                                            class="w-[32px] h-[32px] text-gray-800 dark:text-white"
-                                                                                            aria-hidden="true"
-                                                                                            xmlns="http://www.w3.org/2000/svg"
-                                                                                            width="24"
-                                                                                            height="24"
-                                                                                            fill="none"
-                                                                                            viewBox="0 0 24 24"
-                                                                                        >
-                                                                                            <path
-                                                                                                stroke="currentColor"
-                                                                                                stroke-linecap="round"
-                                                                                                stroke-linejoin="round"
-                                                                                                stroke-width="2"
-                                                                                                d="M15 4h3a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h3m0 3h6m-6 5h6m-6 4h6M10 3v4h4V3h-4Z"
-                                                                                            />
-                                                                                        </svg>
-                                                                                    </Link>
-                                                                                    اضافة
-                                                                                    مواد
-                                                                                    للشعبة
-                                                                                </el-dropdown-item>
-                                                                                <el-dropdown-item>
-                                                                                    <Link
-                                                                                        :href="route('monthlymarks.show',subject.section.id)"
-                                                                                        class="p-2 text-amber-600 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-900/30 rounded-xl"
-                                                                                        title=" ادخال درجات المادة  "
-                                                                                    >
-                                                                                        <svg
-                                                                                            class="w-[32px] h-[32px] text-gray-800 dark:text-white"
-                                                                                            aria-hidden="true"
-                                                                                            xmlns="http://www.w3.org/2000/svg"
-                                                                                            width="24"
-                                                                                            height="24"
-                                                                                            fill="none"
-                                                                                            viewBox="0 0 24 24"
-                                                                                        >
-                                                                                            <path
-                                                                                                stroke="currentColor"
-                                                                                                stroke-linecap="round"
-                                                                                                stroke-linejoin="round"
-                                                                                                stroke-width="2"
-                                                                                                d="M15 4h3a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h3m0 3h6m-6 5h6m-6 4h6M10 3v4h4V3h-4Z"
-                                                                                            />
-                                                                                        </svg>
-                                                                                    </Link>
-                                                                                    
-                                                                                    
-                                                                                    ادخال درجات المادة
-                                                                                </el-dropdown-item>
-                                                                               
-                                                                           
-                                                                            </el-dropdown-menu>
-                                                                        </template>
-                                                                    </el-dropdown>
-                                                               
+                                        <el-dropdown trigger="click" dir="rtl">
+                                            <el-button type="primary">
+                                                العمليات
+                                                <el-icon class="el-icon--right"><arrow-down /></el-icon>
+                                            </el-button>
+                                            <template #dropdown>
+                                                <el-dropdown-menu dir="rtl">
+                                                    <el-dropdown-item>
+                                                        <Link :href="route(
+                                                            'subjects.subjectassigment',
+                                                        )
+                                                            "
+                                                            class="p-2 text-amber-600 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-900/30 rounded-xl"
+                                                            title=" اضافة مواد للشعبة">
+                                                            <svg class="w-[32px] h-[32px] text-gray-800 dark:text-white"
+                                                                aria-hidden="true" xmlns="http://www.w3.org/2000/svg"
+                                                                width="24" height="24" fill="none" viewBox="0 0 24 24">
+                                                                <path stroke="currentColor" stroke-linecap="round"
+                                                                    stroke-linejoin="round" stroke-width="2"
+                                                                    d="M15 4h3a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h3m0 3h6m-6 5h6m-6 4h6M10 3v4h4V3h-4Z" />
+                                                            </svg>
+                                                        </Link>
+                                                        اضافة
+                                                        مواد
+                                                        للشعبة
+                                                    </el-dropdown-item>
+                                                    <el-dropdown-item>
+                                                        <Link :href="route('monthlymarks.show', subject.section.id)"
+                                                            class="p-2 text-amber-600 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-900/30 rounded-xl"
+                                                            title=" ادخال درجات المادة  ">
+
+                                                            <el-icon :size="30">
+                                                                <Edit />
+                                                            </el-icon>
+                                                        </Link>
+
+
+                                                        تعديل
+                                                    </el-dropdown-item>
+
+
+                                                </el-dropdown-menu>
+                                            </template>
+                                        </el-dropdown>
+
                                     </div>
                                 </td>
                             </tr>
@@ -439,7 +399,8 @@
 
                             <div class="flex items-center gap-1">
                                 <span v-for="page in visiblePages" :key="page" @click="currentPage = page"
-                                    class="px-3 py-1.5 text-sm rounded-lg cursor-pointer transition-colors" :class="currentPage === page
+                                    class="px-3 py-1.5 text-sm rounded-lg cursor-pointer transition-colors"
+                                    :class="currentPage === page
                                         ? 'bg-blue-600 text-white'
                                         : 'border border-gray-300 dark:border-gray-600 hover:bg-gray-100 dark:hover:bg-gray-700'">
                                     {{ page }}
@@ -489,14 +450,14 @@
                                         :class="getSubjectColor(selectedSubject.name)">
                                         <span class="text-white text-2xl font-bold">{{
                                             getSubjectInitial(selectedSubject.name)
-                                            }}</span>
+                                        }}</span>
                                     </div>
                                     <div>
                                         <h4 class="text-xl font-bold text-gray-900 dark:text-white">{{
                                             selectedSubject.name }}</h4>
                                         <p class="text-gray-600 dark:text-gray-400">{{ selectedSubject.description ||
                                             'لا يوجد وصف'
-                                            }}</p>
+                                        }}</p>
                                     </div>
                                 </div>
 
@@ -611,7 +572,7 @@ import { ref, computed } from 'vue'
 import DashboardLayouts from '@/Layouts/DashboardLayouts.vue'
 import Banner from '@/Components/Banner.vue'
 import { Head, router } from '@inertiajs/vue3'
-import {  Link } from "@inertiajs/vue3";
+import { Link } from "@inertiajs/vue3";
 // استقبال البيانات من الـ Controller
 const props = defineProps({
     subjectsSection: {

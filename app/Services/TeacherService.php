@@ -9,6 +9,7 @@ use App\DTOs\TeacherDTO;
 use App\Events\UserDeleted;
 use App\Http\Resources\TeacherResource;
 use App\Models\Document;
+use App\Models\SubjectAssignment;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
@@ -36,7 +37,7 @@ class TeacherService
     /**
      * إنشاء مدرس جديد (User + Teacher) داخل Transaction
      */
-       public function create()
+    public function create()
     {
 
         return Inertia::render('Teachers/create', [
@@ -134,13 +135,25 @@ class TeacherService
     }
 
 
-    public function show(int $id){
-        $teacher=$this->teachers->show($id);
+    public function show(int $id)
+    {
+        $teacher = $this->teachers->show($id);
         $teacher = new TeacherResource($teacher);
         // dd($teacher);
-        return Inertia::render('Teachers/show',[
-            'teacher'=>$teacher
+        return Inertia::render('Teachers/show', [
+            'teacher' => $teacher
         ]);
+    }
+    public function teacherSubjects($id){
+      $teachersubgect=Teacher::with('user:id,name')
+      ->with('teacherSubjects.section:id,name')
+      ->with('teacherSubjects.subject:id,name')
+      ->with('teacherSubjects.grade:id,name')
+      ->find($id);
+      return Inertia::render('Teachers/teacherSubjects',[
+        'teachersubjects'=>$teachersubgect
+      ]);
+
     }
 
     /**
@@ -165,7 +178,7 @@ class TeacherService
      * تحديث بيانات المدرس (واليوزر إذا احتجت)
      */
 
-    public function update( $request, int $id)
+    public function update($request, int $id)
     {
         $uploadedFiles = [];
         $oldFilesToDelete = [];
@@ -319,7 +332,7 @@ class TeacherService
     //             // جلب المستخدم القديم
     //             $oldUser = $this->users->findById($teacher->user_id);
     //             $oldPhoto = $oldUser?->photo;
-      
+
     //             // =========================
     //             // 🧠 تجهيز بيانات المستخدم مرة واحدة
     //             // =========================

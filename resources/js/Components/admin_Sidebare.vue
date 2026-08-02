@@ -1,624 +1,1202 @@
+<template>
+    <aside class="modern-sidebar" :class="{
+        collapsed: collapsed,
+        'mobile-open': mobileOpen,
+        rtl: isRTL,
+    }">
+        <!-- Sidebar Header -->
+        <div class="sidebar-header">
+            <div class="logo-container" :class="{ collapsed: collapsed }">
+                <div class="logo-icon">
+                    <el-icon :size="32">
+                        <School />
+                    </el-icon>
+                </div>
+                <transition name="fade">
+                    <div v-if="!collapsed" class="logo-text">
+                        <h2>نظام إدارة</h2>
+                        <p>المدرسة</p>
+                    </div>
+                </transition>
+            </div>
+
+            <button @click="toggleSidebar" class="collapse-btn" :class="{ collapsed: collapsed }">
+                <el-icon>
+                    <DArrowLeft />
+                </el-icon>
+            </button>
+        </div>
+
+        <!-- Grade Selector -->
+        <div v-if="grades.length > 0 && !collapsed" class="grade-selector-container">
+            <el-select v-model="selectedGrade" placeholder="اختر المرحلة الدراسية" @change="handleGradeChange"
+                size="large" class="grade-selector" popper-class="dark-select-popper">
+                <el-option v-for="grade in grades" :key="grade.id" :label="`الصف ${grade.name}`" :value="grade.id">
+                    <div class="grade-option">
+                        <el-icon>
+                            <School />
+                        </el-icon>
+                        <span>الصف {{ grade.name }}</span>
+                    </div>
+                </el-option>
+            </el-select>
+        </div>
+
+        <!-- Main Menu -->
+        <div class="sidebar-menu-container">
+            <el-menu :default-active="activeMenu" :collapse="collapsed" :collapse-transition="false"
+                class="sidebar-menu" unique-opened text-color="#ffffff" active-text-color="#ffffff"
+                background-color="#000000">
+                <!-- Dashboard -->
+                <el-menu-item index="dashboard">
+                    <Link :href="route('dashboard')" class="menu-link">
+                        <div class="menu-item-content">
+                            <div class="icon-wrapper">
+                                <el-icon :size="20">
+                                    <House />
+                                </el-icon>
+                            </div>
+                            <span v-if="!collapsed" class="menu-title">الرئيسية</span>
+                        </div>
+                    </Link>
+                </el-menu-item>
+
+                <!-- Grades Stages -->
+                <el-menu-item index="stages">
+                    <Link :href="route('stages.index')" class="menu-link">
+                        <div class="menu-item-content">
+                            <div class="icon-wrapper">
+                                <el-icon :size="20">
+                                    <School />
+                                </el-icon>
+                            </div>
+                            <span v-if="!collapsed" class="menu-title">المراحل الدراسية</span>
+                        </div>
+                    </Link>
+                </el-menu-item>
+
+                <!-- Classrooms -->
+                <el-menu-item index="classrooms">
+                    <Link :href="route('grades.index')" class="menu-link">
+                        <div class="menu-item-content">
+                            <div class="icon-wrapper">
+                                <el-icon :size="20">
+                                    <Reading />
+                                </el-icon>
+                            </div>
+                            <span v-if="!collapsed" class="menu-title">الفصول الدراسية</span>
+                        </div>
+                    </Link>
+                </el-menu-item>
+
+                <!-- Sections -->
+                <el-menu-item index="sections">
+                    <Link :href="route('sections.index')" class="menu-link">
+                        <div class="menu-item-content">
+                            <div class="icon-wrapper">
+                                <el-icon :size="20">
+                                    <Collection />
+                                </el-icon>
+                            </div>
+                            <span v-if="!collapsed" class="menu-title">الأقسام</span>
+                        </div>
+                    </Link>
+                </el-menu-item>
+
+                <!-- Subjects -->
+                <el-menu-item index="subjects">
+                    <Link :href="route('subjects.index')" class="menu-link">
+                        <div class="menu-item-content">
+                            <div class="icon-wrapper">
+                                <el-icon :size="20">
+                                    <Notebook />
+                                </el-icon>
+                            </div>
+                            <span v-if="!collapsed" class="menu-title">المواد الدراسية</span>
+                        </div>
+                    </Link>
+                </el-menu-item>
+
+                <!-- Students Submenu -->
+                <el-sub-menu index="students">
+                    <template #title>
+                        <div class="menu-item-content">
+                            <div class="icon-wrapper">
+                                <el-icon :size="20">
+                                    <User />
+                                </el-icon>
+                            </div>
+                            <span v-if="!collapsed" class="menu-title">الطلاب</span>
+                        </div>
+                    </template>
+
+                    <el-menu-item index="students-create">
+                        <Link :href="route('students.create')" class="menu-link">
+                            <div class="menu-item-content">
+                                <div class="bullet-point"></div>
+                                <span>تسجيل طالب</span>
+                            </div>
+                        </Link>
+                    </el-menu-item>
+
+                    <!-- <el-menu-item index="students-list">
+                        <div class="grade-selector-wrapper">
+                            <div class="selector-label">
+                                <el-icon>
+                                    <User />
+                                </el-icon>
+                                <span>عرض الطلاب</span>
+                            </div>
+                            <el-select v-model="selectedGrade" placeholder="اختر الصف" @change="handleGradeChange"
+                                size="small" class="inline-grade-select" popper-class="dark-select-popper">
+                                <el-option v-for="grade in grades" :key="grade.id" :label="`الصف ${grade.name}`"
+                                    :value="grade.id" />
+                            </el-select>
+                        </div>
+                    </el-menu-item> -->
+
+                    <el-menu-item index="students-transfer">
+                        <Link :href="route('promotions.create')" class="menu-link">
+                            <div class="menu-item-content">
+                                <div class="bullet-point"></div>
+                                <span>ترقية الطلاب</span>
+                            </div>
+                        </Link>
+                    </el-menu-item>
+
+                    <el-menu-item index="students-management">
+                        <Link :href="route('promotions.index')" class="menu-link">
+                            <div class="menu-item-content">
+                                <div class="bullet-point"></div>
+                                <span>إدارة الترقيات</span>
+                            </div>
+                        </Link>
+                    </el-menu-item>
+
+                    <el-menu-item index="students-graduate">
+                        <Link :href="route('graduated.create')" class="menu-link">
+                            <div class="menu-item-content">
+                                <div class="bullet-point"></div>
+                                <span>الخريجون</span>
+                            </div>
+                        </Link>
+                    </el-menu-item>
+
+                    <el-menu-item index="students-graduate-management">
+                        <Link :href="route('graduated.index')" class="menu-link">
+                            <div class="menu-item-content">
+                                <div class="bullet-point"></div>
+                                <span>إدارة الخريجين</span>
+                            </div>
+                        </Link>
+                    </el-menu-item>
+                </el-sub-menu>
+
+                <!-- Buses Submenu -->
+                <el-sub-menu index="buses">
+                    <template #title>
+                        <div class="menu-item-content">
+                            <div class="icon-wrapper">
+                                <el-icon :size="20">
+                                    <Van />
+                                </el-icon>
+                            </div>
+                            <span v-if="!collapsed" class="menu-title">إدارة المواصلات</span>
+                        </div>
+                    </template>
+
+                    <el-menu-item index="buses-create">
+                        <Link :href="route('buses.create')" class="menu-link">
+                            <div class="menu-item-content">
+                                <div class="bullet-point"></div>
+                                <span>إضافة باص</span>
+                            </div>
+                        </Link>
+                    </el-menu-item>
+
+                    <el-menu-item index="buses-list">
+                        <Link :href="route('buses.index')" class="menu-link">
+                            <div class="menu-item-content">
+                                <div class="bullet-point"></div>
+                                <span>عرض الباصات</span>
+                            </div>
+                        </Link>
+                    </el-menu-item>
+
+                    <el-menu-item index="bus-points">
+                        <div class="menu-item-content">
+                            <div class="bullet-point"></div>
+                            <span>نقاط الوصول</span>
+                            <el-tag size="small" type="warning" effect="dark" class="coming-soon">
+                                جديد
+                            </el-tag>
+                        </div>
+                    </el-menu-item>
+                </el-sub-menu>
+
+                <!-- Users Submenu -->
+                <el-sub-menu index="users">
+                    <template #title>
+                        <div class="menu-item-content">
+                            <div class="icon-wrapper">
+                                <el-icon :size="20">
+                                    <Avatar />
+                                </el-icon>
+                            </div>
+                            <span v-if="!collapsed" class="menu-title">إدارة المستخدمين</span>
+                        </div>
+                    </template>
+
+                    <el-menu-item index="parents-list">
+                        <Link :href="route('parents.index')" class="menu-link">
+                            <div class="menu-item-content">
+                                <div class="bullet-point"></div>
+                                <span>أولياء الأمور</span>
+                            </div>
+                        </Link>
+                    </el-menu-item>
+
+                    <el-menu-item index="teachers-list">
+                        <Link :href="route('teachers.index')" class="menu-link">
+                            <div class="menu-item-content">
+                                <div class="bullet-point"></div>
+                                <span>المعلمين</span>
+                            </div>
+                        </Link>
+                    </el-menu-item>
+
+                    <el-menu-item index="supervisors">
+                        <div class="menu-item-content">
+                            <div class="bullet-point"></div>
+                            <span>المشرفين</span>
+                            <el-tag size="small" type="info" effect="dark" class="coming-soon">
+                                قريباً
+                            </el-tag>
+                        </div>
+                    </el-menu-item>
+
+                    <el-menu-item index="section-admins">
+                        <Link :href="route('section.admins')" class="menu-link">
+                            <div class="menu-item-content">
+                                <div class="bullet-point"></div>
+                                <span>رواد الفصول</span>
+                            </div>
+                        </Link>
+                    </el-menu-item>
+
+                    <el-menu-item index="bus-admins">
+                        <Link :href="route('bus.admins')" class="menu-link">
+                            <div class="menu-item-content">
+                                <div class="bullet-point"></div>
+                                <span>مشرفي الباصات</span>
+                            </div>
+                        </Link>
+                    </el-menu-item>
+                </el-sub-menu>
+
+                <!-- Attendances Submenu -->
+                <el-sub-menu index="attendances">
+                    <template #title>
+                        <div class="menu-item-content">
+                            <div class="icon-wrapper">
+                                <el-icon :size="20">
+                                    <Calendar />
+                                </el-icon>
+                            </div>
+                            <span v-if="!collapsed" class="menu-title">الحضور والغياب</span>
+                        </div>
+                    </template>
+
+                    <el-menu-item index="student-attendance">
+                        <Link :href="route('attendance.index')" class="menu-link">
+                            <div class="menu-item-content">
+                                <div class="bullet-point"></div>
+                                <span>حضور الطلاب</span>
+                            </div>
+                        </Link>
+                    </el-menu-item>
+
+                    <el-menu-item index="teacher-attendance">
+                        <Link :href="route('teacher.attendance')" class="menu-link">
+                            <div class="menu-item-content">
+                                <div class="bullet-point"></div>
+                                <span>حضور المعلمين</span>
+                            </div>
+                        </Link>
+                    </el-menu-item>
+                </el-sub-menu>
+
+                <!-- Quizzes Submenu -->
+                <!-- <el-sub-menu index="quizzes">
+                    <template #title>
+                        <div class="menu-item-content">
+                            <div class="icon-wrapper">
+                                <el-icon :size="20">
+                                    <Tickets />
+                                </el-icon>
+                            </div>
+                            <span v-if="!collapsed" class="menu-title">الامتحانات</span>
+                        </div>
+                    </template>
+
+                    <el-menu-item index="quizzes-list">
+                        <div class="menu-item-content">
+                            <div class="bullet-point"></div>
+                            <span>قائمة الامتحانات</span>
+                            <el-tag size="small" type="info" effect="dark" class="coming-soon">
+                                قريباً
+                            </el-tag>
+                        </div>
+                    </el-menu-item>
+
+                    <el-menu-item index="quizzes-add">
+                        <div class="menu-item-content">
+                            <div class="bullet-point"></div>
+                            <span>إضافة امتحان</span>
+                            <el-tag size="small" type="info" effect="dark" class="coming-soon">
+                                قريباً
+                            </el-tag>
+                        </div>
+                    </el-menu-item>
+
+                    <el-menu-item index="monthlymarks">
+                        <Link :href="route('monthlymarks.index')" class="menu-link">
+                            <div class="menu-item-content">
+                                <div class="bullet-point"></div>
+                                <span>الدرجات</span>
+                            </div>
+                        </Link>
+                    </el-menu-item>
+                </el-sub-menu> -->
+
+                <!-- Grades Marks Submenu -->
+                <!-- <el-sub-menu index="grades-marks">
+                    <template #title>
+                        <div class="menu-item-content">
+                            <div class="icon-wrapper">
+                                <el-icon :size="20">
+                                    <TrendCharts />
+                                </el-icon>
+                            </div>
+                            <span v-if="!collapsed" class="menu-title">الدرجات</span>
+                        </div>
+                    </template>
+
+                    <el-menu-item index="exams-list">
+                        <div class="menu-item-content">
+                            <div class="bullet-point"></div>
+                            <span>الامتحانات</span>
+                            <el-tag size="small" type="info" effect="dark" class="coming-soon">
+                                قريباً
+                            </el-tag>
+                        </div>
+                    </el-menu-item>
+
+                    <el-menu-item index="grades-marks-list">
+                        <Link :href="route('subjects.index')" class="menu-link">
+                            <div class="menu-item-content">
+                                <div class="bullet-point"></div>
+                                <span>إدخال الدرجات</span>
+                            </div>
+                        </Link>
+                    </el-menu-item>
+
+                    <el-menu-item index="grades-edit">
+                        <div class="menu-item-content">
+                            <div class="bullet-point"></div>
+                            <span>تعديل الدرجات</span>
+                            <el-tag size="small" type="info" effect="dark" class="coming-soon">
+                                قريباً
+                            </el-tag>
+                        </div>
+                    </el-menu-item>
+
+                    <el-menu-item index="marks-sheet">
+                        <Link :href="route('monthlymarks.index')" class="menu-link">
+                            <div class="menu-item-content">
+                                <div class="bullet-point"></div>
+                                <span>كشف الدرجات</span>
+                            </div>
+                        </Link>
+                    </el-menu-item>
+                </el-sub-menu> -->
+
+                <!-- Library Submenu -->
+                <el-sub-menu index="library">
+                    <template #title>
+                        <div class="menu-item-content">
+                            <div class="icon-wrapper">
+                                <el-icon :size="20">
+                                    <Files />
+                                </el-icon>
+                            </div>
+                            <span v-if="!collapsed" class="menu-title">المكتبة</span>
+                        </div>
+                    </template>
+
+                    <el-menu-item index="books">
+                        <Link :href="route('library.index')" class="menu-link">
+                            <div class="menu-item-content">
+                                <div class="bullet-point"></div>
+                                <span>الكتب</span>
+                            </div>
+                        </Link>
+                    </el-menu-item>
+
+                    <el-menu-item index="loans">
+                        <div class="menu-item-content">
+                            <div class="bullet-point"></div>
+                            <span>الإعارات</span>
+                            <el-tag size="small" type="info" effect="dark" class="coming-soon">
+                                قريباً
+                            </el-tag>
+                        </div>
+                    </el-menu-item>
+                </el-sub-menu>
+
+                <!-- Finance Submenu -->
+                <el-sub-menu index="finance">
+                    <template #title>
+                        <div class="menu-item-content">
+                            <div class="icon-wrapper">
+                                <el-icon :size="20">
+                                    <Coin />
+                                </el-icon>
+                            </div>
+                            <span v-if="!collapsed" class="menu-title">الإدارة المالية</span>
+                        </div>
+                    </template>
+
+                    <el-menu-item index="fees">
+                        <Link :href="route('fees.index')" class="menu-link">
+                            <div class="menu-item-content">
+                                <div class="bullet-point"></div>
+                                <span>الرسوم الدراسية</span>
+                            </div>
+                        </Link>
+                    </el-menu-item>
+
+                    <el-menu-item index="invoices">
+                        <Link :href="route('Fees_Invoices.index')" class="menu-link">
+                            <div class="menu-item-content">
+                                <div class="bullet-point"></div>
+                                <span>الفواتير المقطوعة</span>
+                            </div>
+                        </Link>
+                    </el-menu-item>
+
+                    <el-menu-item index="receipt_fees">
+                        <Link :href="route('receipt_fees.index')" class="menu-link">
+                            <div class="menu-item-content">
+                                <div class="bullet-point"></div>
+                                <span>الإيرادات المستلمة</span>
+                            </div>
+                        </Link>
+                    </el-menu-item>
+
+                    <el-menu-item index="processing_fees">
+                        <Link :href="route('processing_fees.index')" class="menu-link">
+                            <div class="menu-item-content">
+                                <div class="bullet-point"></div>
+                                <span>الرسوم المستبعدة</span>
+                            </div>
+                        </Link>
+                    </el-menu-item>
+
+                    <el-menu-item index="expenses">
+                        <Link :href="route('expenses.index')" class="menu-link">
+                            <div class="menu-item-content">
+                                <div class="bullet-point"></div>
+                                <span>سندات الصرف</span>
+                            </div>
+                        </Link>
+                    </el-menu-item>
+                </el-sub-menu>
+
+                <!-- controll manage -->
+                <el-sub-menu index="controll">
+                    <template #title>
+                        <div class="menu-item-content">
+                            <el-icon :size="20">
+                                <Coin />
+                            </el-icon>
+                            <span v-if="!collapsed">الكنترول</span>
+                        </div>
+                    </template>
+
+                    <!-- 📊 ادخال الدرجات -->
+                    <el-sub-menu index="controll-grades">
+                        <template #title>
+                            <div class="menu-item-content">
+                                <el-icon :size="18">
+                                    <Edit />
+                                </el-icon>
+                                <span v-if="!collapsed">ادخال الدرجات</span>
+                            </div>
+                        </template>
+
+                        <el-menu-item index="grades-monthly">
+                            <Link :href="route('controll.index')" class="menu-link">
+                                <span>الدرجات الشهرية</span>
+                            </Link>
+                        </el-menu-item>
+
+                        <el-menu-item index="classwork-grade">
+                            <Link :href="route('classwork.index')" class="menu-link">
+                                <span>المحصلة الفصلية</span>
+                            </Link>
+                        </el-menu-item>
+
+                        <el-menu-item index="degrees-final">
+                            <Link :href="route('finaldegrees.index')" class="menu-link">
+                                <span>الدرجات الفصلية</span>
+                            </Link>
+                        </el-menu-item>
+
+                        <el-menu-item index="grades-edit">
+                            <Link :href="route('processing_fees.index')" class="menu-link">
+                                <span>تعديل درجات الطلاب</span>
+                            </Link>
+                        </el-menu-item>
+
+                        <el-menu-item index="grades-upload">
+                            <Link :href="route('processing_fees.index')" class="menu-link">
+                                <span>رفع درجات الطلاب</span>
+                            </Link>
+                        </el-menu-item>
+                    </el-sub-menu>
+
+                    <!-- 📝 الامتحانات -->
+                    <el-menu-item index="controll-exams">
+                        <Link :href="route('Fees_Invoices.index')" class="menu-link">
+                            <el-icon>
+                                <Document />
+                            </el-icon>
+                            <span v-if="!collapsed">الامتحانات</span>
+                        </Link>
+                    </el-menu-item>
+
+                    <!-- 📅 الجداول -->
+                    <el-menu-item index="controll-schedules">
+                        <Link :href="route('admin.timetables.index')" class="menu-link">
+                            <el-icon>
+                                <Calendar />
+                            </el-icon>
+                            <span v-if="!collapsed">الجداول الدراسية</span>
+                        </Link>
+                    </el-menu-item>
+
+                    <!-- 🎓 الترفيع -->
+                    <el-menu-item index="controll-promotions">
+                        <Link :href="route('processing_fees.index')" class="menu-link">
+                            <el-icon>
+                                <Upload />
+                            </el-icon>
+                            <span v-if="!collapsed">ترفيع الطلاب</span>
+                        </Link>
+                    </el-menu-item>
+                </el-sub-menu>
+
+                <!-- Academic Management -->
+                <el-sub-menu index="academic">
+                    <template #title>
+                        <div class="menu-item-content">
+                            <div class="icon-wrapper">
+                                <el-icon :size="20">
+                                    <Timer />
+                                </el-icon>
+                            </div>
+                            <span v-if="!collapsed" class="menu-title">الإدارة الأكاديمية</span>
+                        </div>
+                    </template>
+
+                    <el-menu-item index="schedules">
+                        <Link :href="route('admin.timetables.index')" class="menu-link">
+                            <div class="menu-item-content">
+                                <div class="bullet-point"></div>
+                                <span>الجداول الزمنية</span>
+                                <el-tag size="small" type="success" effect="dark" class="coming-soon">
+                                    محدث
+                                </el-tag>
+                            </div>
+                        </Link>
+                    </el-menu-item>
+                </el-sub-menu>
+
+                <!-- Reports Submenu -->
+                <el-sub-menu index="reports">
+                    <template #title>
+                        <div class="menu-item-content">
+                            <div class="icon-wrapper">
+                                <el-icon :size="20">
+                                    <DataAnalysis />
+                                </el-icon>
+                            </div>
+                            <span v-if="!collapsed" class="menu-title">التقارير</span>
+                        </div>
+                    </template>
+
+                    <el-menu-item index="registerd-reports">
+                        <Link :href="route('finaldegrees.showsubjects')" class="menu-link">
+                             <div class="menu-item-content">
+                                <div class="bullet-point">
+
+                                </div>
+                                    <span>الكشوفات السنوية </span>
+
+
+                        </div>
+                        </Link>
+                       
+                    </el-menu-item>
+
+                    <el-menu-item index="attendance-reports">
+                        <Link :href="route('attendance.index')" class="menu-link">
+                            <div class="menu-item-content">
+                                <div class="bullet-point"></div>
+                                <span>تقرير الحضور</span>
+                            </div>
+                        </Link>
+                    </el-menu-item>
+
+                    <el-menu-item index="financial-reports">
+                        <div class="menu-item-content">
+                            <div class="bullet-point"></div>
+                            <span>تقرير المالية</span>
+                            <el-tag size="small" type="info" effect="dark" class="coming-soon">
+                                قريباً
+                            </el-tag>
+                        </div>
+                    </el-menu-item>
+
+                    <el-menu-item index="exam-reports">
+                        <div class="menu-item-content">
+                            <div class="bullet-point"></div>
+                            <span>تقرير الامتحانات</span>
+                            <el-tag size="small" type="info" effect="dark" class="coming-soon">
+                                قريباً
+                            </el-tag>
+                        </div>
+                    </el-menu-item>
+                </el-sub-menu>
+
+                <!-- Settings Submenu -->
+                <el-sub-menu index="settings">
+                    <template #title>
+                        <div class="menu-item-content">
+                            <div class="icon-wrapper">
+                                <el-icon :size="20">
+                                    <Setting />
+                                </el-icon>
+                            </div>
+                            <span v-if="!collapsed" class="menu-title">الإعدادات</span>
+                        </div>
+                    </template>
+
+                    <el-menu-item index="school-settings">
+                        <Link :href="route('settings.index')" class="menu-link">
+                            <div class="menu-item-content">
+                                <div class="bullet-point"></div>
+                                <span>إعدادات المدرسة</span>
+                            </div>
+                        </Link>
+                    </el-menu-item>
+
+                    <el-menu-item index="academic-year">
+                        <div class="menu-item-content">
+                            <div class="bullet-point"></div>
+                            <span>السنة الدراسية</span>
+                            <el-tag size="small" type="info" effect="dark" class="coming-soon">
+                                قريباً
+                            </el-tag>
+                        </div>
+                    </el-menu-item>
+
+                    <el-menu-item index="permissions">
+                        <div class="menu-item-content">
+                            <div class="bullet-point"></div>
+                            <span>الصلاحيات</span>
+                            <el-tag size="small" type="info" effect="dark" class="coming-soon">
+                                قريباً
+                            </el-tag>
+                        </div>
+                    </el-menu-item>
+                </el-sub-menu>
+            </el-menu>
+        </div>
+
+        <!-- Sidebar Footer -->
+        <div v-if="!collapsed" class="sidebar-footer">
+            <div class="user-info">
+                <el-avatar :size="40" class="user-avatar">
+                    <el-icon>
+                        <User />
+                    </el-icon>
+                </el-avatar>
+                <div class="user-details">
+                    <p class="user-name">Admin User</p>
+                    <p class="user-role">مدير النظام</p>
+                </div>
+            </div>
+            <el-button text class="logout-btn" @click="handleLogout">
+                <el-icon>
+                    <SwitchButton />
+                </el-icon>
+                <span>تسجيل الخروج</span>
+            </el-button>
+        </div>
+
+        <!-- Mobile Overlay -->
+        <div v-if="mobileOpen" class="mobile-overlay" @click="closeMobile"></div>
+    </aside>
+</template>
+
 <script setup>
-import { ref } from 'vue'
-import { Link, router } from '@inertiajs/vue3'
+import { ref } from "vue";
+import { Link, router } from "@inertiajs/vue3";
+import { ElMessage, ElMessageBox } from "element-plus";
 import {
     House,
-    Document,
-    User,
     School,
     Reading,
-    Calendar,
-    Money,
-    DataAnalysis,
+    Collection,
     Notebook,
-    DocumentCopy,
-    TrendCharts,
-    Message,
-    Files,
-    Setting,
+    User,
     Van,
     Avatar,
-    Collection,
+    Calendar,
     Tickets,
+    TrendCharts,
+    Files,
+    Coin,
     Timer,
-    Coin
-} from '@element-plus/icons-vue'
-// import { route } from 'vendor/tightenco/ziggy/src/js'
-// import { route } from 'vendor/tightenco/ziggy/src/js'
+    DataAnalysis,
+    Setting,
+    DArrowLeft,
+    SwitchButton,
+} from "@element-plus/icons-vue";
 
 const props = defineProps({
     collapsed: {
         type: Boolean,
-        default: false
+        default: false,
     },
     grades: {
         type: [Array, Object],
-        default: () => []
-    }
-})
+        default: () => [],
+    },
+});
 
-const activeMenu = ref('dashboard')
-const selectedGrade = ref('')
+const emit = defineEmits(["update:collapsed"]);
 
-// Handle Grade Change
+const mobileOpen = ref(false);
+const activeMenu = ref("dashboard");
+const selectedGrade = ref("");
+const isRTL = ref(true);
+
+const toggleSidebar = () => {
+    emit("update:collapsed", !props.collapsed);
+};
+
+const closeMobile = () => {
+    mobileOpen.value = false;
+};
+
+const toggleMobile = () => {
+    mobileOpen.value = !mobileOpen.value;
+};
+
 const handleGradeChange = (gradeId) => {
     if (gradeId) {
-        router.get(route('student.grade', gradeId))
+        router.get(route("student.grade", gradeId));
+        ElMessage.success(`تم التبديل إلى الصف ${gradeId}`);
     }
-}
+};
 
-// Menu Items - الروابط الحقيقية من السايد بار القديم
-const menuItems = [
-    {
-        title: 'الصفحة الرئيسية',
-        icon: House,
-        key: 'dashboard',
-        route: 'dashboard'  // ✅ من القديم
-    },
-    {
-        title: 'المراحل الدراسية',
-        icon: School,
-        key: 'grades',
-        route: 'stages.index'  // ✅ من القديم
-    },
-    {
-        title: 'الفصول الدراسية',
-        icon: Reading,
-        key: 'classrooms',
-        route: 'grades.index'
-        // ❌ غير موجود في القديم
-    },
-    {
-        title: 'الأقسام',
-        icon: Collection,
-        key: 'sections',
-        route: 'sections.index'  // ✅ من القديم
-    },
-    {
-        title: 'المواد الدراسية',
-        icon: Notebook,
-        key: 'subjects',
-        route: 'subjects.index'  // ✅ من القديم (نفس المراحل)
-    },
-    {
-        title: 'الطلاب',
-        icon: User,
-        key: 'students',
-        children: [
-            {
-                title: 'تسجيل طالب',
-                key: 'students-create',
-                route: 'students.create'  // ✅ من القديم
-            },
-            {
-                title: 'عرض الطلاب',
-                key: 'students-list',
-                hasGradeSelector: true  // ✅ من القديم (selector)
-            },
-            {
-                title: 'ترقية الطلاب',
-                key: 'students-transfer',
-                route: 'promotions.create'
-            },
-            {
-                title: 'ادارة الترقيات',
-                key: 'students-manegment',
-                route: 'promotions.index'
-            },
-            {
-                title: 'الخريجون',
-                key: 'students-graduate',
-                route: 'graduated.create',  // ✅ من القديم
+const handleLogout = () => {
+    ElMessageBox.confirm("هل أنت متأكد من تسجيل الخروج؟", "تأكيد", {
+        confirmButtonText: "نعم",
+        cancelButtonText: "إلغاء",
+        type: "warning",
+    })
+        .then(() => {
+            router.post(route("logout"));
+            ElMessage.success("تم تسجيل الخروج بنجاح");
+        })
+        .catch(() => { });
+};
 
-            },
-            {
-                title: 'الخريجون ادارة ',
-                key: 'students-graduatemanegment',
-                route: 'graduated.index',  // ✅ من القديم
-
-            }
-        ]
-    },
-    {
-        title: 'إدارة المواصلات',
-        icon: Van,
-        key: 'buses',
-        children: [
-            {
-                title: 'إضافة باص',
-                key: 'buses-create',
-                route: 'buses.create'  // ✅ من القديم
-            },
-            {
-                title: 'عرض الباصات',
-                key: 'buses-list',
-                route: 'buses.index'  // ✅ من القديم
-            },
-            {
-                title: 'نقاط الوصول',
-                key: 'bus-points'
-                // ❌ غير موجود في القديم
-            }
-        ]
-    },
-    {
-        title: 'إدارة المستخدمين',
-        icon: Avatar,
-        key: 'users',
-        children: [
-            {
-                title: ' اولياء الامور',
-                key: 'parent-create',
-                route: 'parents.index'
-            },
-            {
-                title: 'المعلمين',
-                key: 'teachers-list',
-                route: 'teachers.index'  // ✅ من القديم
-            },
-            {
-                title: 'المشرفين',
-                key: 'supervisors'
-                // ❌ غير موجود في القديم
-            },
-            {
-                title: 'رواد الفصول',
-                key: 'section-admins',
-                route: 'section.admins'  // ✅ من القديم
-            },
-            {
-                title: 'مشرفين الباصات',
-                key: 'bus-admins',
-                route: 'bus.admins'  // ✅ من القديم
-            }
-        ]
-    },
-    {
-        title: 'أولياء الأمور',
-        icon: User,
-        key: 'parents',
-        children: [
-            {
-                title: 'قائمة أولياء الأمور',
-                key: 'parents-list',
-                route:'parents.index'
-                // ❌ غير موجود في القديم
-            },
-            {
-                title: 'إضافة ولي أمر',
-                key: 'parents-add',
-                route:'parents.create'
-                // ❌ غير موجود في القديم
-            }
-        ]
-    },
-    {
-        title: 'الحضور والغياب',
-        icon: Calendar,
-        key: 'attendances',
-        children: [
-            {
-                title: 'حضور الطلاب',
-                key: 'student-attendance',
-                route: 'attendance.index'
-
-            },
-            {
-                title: 'حضور المعلمين',
-                key: 'teacher-attendance'
-                // ❌ غير موجود في القديم
-            }
-        ]
-    },
-    {
-        title: 'الامتحانات',
-        icon: Tickets,
-        key: 'quizzes',
-        children: [
-            {
-                title: 'قائمة الامتحانات',
-                key: 'quizzes-list'
-                // ❌ غير موجود في القديم
-            },
-            {
-                title: 'إضافة امتحان',
-                key: 'quizzes-add'
-                // ❌ غير موجود في القديم
-            },
-            {
-                title: 'الدرجات',
-                key: 'monthlymarks',
-                // route:'monthlymarks.index'
-                // ❌ غير موجود في القديم
-            }
-        ]
-    },
-    {
-        title: 'الدرجات',
-        icon: TrendCharts,
-        key: 'grades-marks',
-        children: [
-            {
-                title: 'الامتحانات',
-                key: 'exams-list'
-                // ❌ غير موجود في القديم
-            },
-            {
-                title: 'ادخال الدرجات',
-                key: 'grades-marks-list',
-                route:'subjects.index'
-                // ❌ غير موجود في القديم
-            },
-            {
-                title: 'تعديل الدرجات',
-                key: 'grades-edit'
-                // ❌ غير موجود في القديم
-            },
-            {
-                title: 'كشف الدرجات',
-                 key: 'monthlymarks',
-                route:'monthlymarks.index'
-                // ❌ غير موجود في القديم
-            }
-        ]
-    },
-    {
-        title: 'المكتبة',
-        icon: Files,
-        key: 'library',
-        children: [
-            {
-                title: 'الكتب',
-                key: 'books',
-                route: 'library.index' 
-                // ❌ غير موجود في القديم
-            },
-            {
-                title: 'الإعارات',
-                key: 'loans'
-                // ❌ غير موجود في القديم
-            }
-        ]
-    },
-    {
-        title: 'إدارة الحساب',
-        icon: User,
-        key: 'account'
-        // ❌ غير موجود في القديم
-    },
-    {
-        title: 'إدارة المالية',
-        icon: Coin,
-        key: 'finance',
-        children: [
-            {
-                title: 'الرسوم الدراسية',
-                key: 'fees',
-                route: 'fees.index'  // ✅ من القديم
-                // ❌ غير موجود في القديم
-            },
-            {
-                title: 'الفواتير المقطوعة',
-                key: 'invoices',
-                route: 'Fees_Invoices.index'
-                // ❌ غير موجود في القديم
-            },
-            {
-                title: 'الايرادات المستلمة',
-                key: 'receipt_fees',
-                route: 'receipt_fees.index'
-                // ❌ غير موجود في القديم
-            },
-            {
-                title: 'الرسوم المستبعدة',
-                key: 'processing_fees',
-                route: 'processing_fees.index'
-                // ❌ غير موجود في القديم
-            },
-            {
-                title: ' سندات الصرف',
-                key: 'expenses',
-                route: 'expenses.index'
-                // ❌ غير موجود في القديم
-            }
-        ]
-    },
-    {
-        title: 'الإدارة الأكاديمية',
-        icon: Timer,
-        key: 'academic',
-        children: [
-            {
-                title: 'إدارة الجداول الزمنية',
-                key: 'schedules'
-                // ❌ غير موجود في القديم
-            }
-        ]
-    },
-    {
-        title: 'الفصول الافتراضية',
-        icon: Message,
-        key: 'online-classes'
-        // ❌ غير موجود في القديم
-    },
-    {
-        title: 'التقارير',
-        icon: DataAnalysis,
-        key: 'reports',
-        children: [
-            {
-                title: 'تقرير الطلاب',
-                key: 'student-reports'
-                // ❌ غير موجود في القديم
-            },
-            {
-                title: 'تقرير الحضور',
-                key: 'attendance-reports',
-                route: 'attendance.index'
-                // ❌ غير موجود في القديم
-            },
-            {
-                title: 'تقرير المالية',
-                key: 'financial-reports'
-                // ❌ غير موجود في القديم
-            },
-            {
-                title: 'تقرير الامتحانات',
-                key: 'exam-reports'
-                // ❌ غير موجود في القديم
-            }
-        ]
-    },
-    {
-        title: 'الإعدادات',
-        icon: Setting,
-        key: 'settings',
-        children: [
-            {
-                title: 'إعدادات المدرسة',
-                key: 'school-settings',
-                route: 'settings.index'
-                // ❌ غير موجود في القديم
-            },
-            {
-                title: 'السنة الدراسية',
-                key: 'academic-year'
-                // ❌ غير موجود في القديم
-            },
-            {
-                title: 'الصلاحيات',
-                key: 'permissions'
-                // ❌ غير موجود في القديم
-            }
-        ]
-    }
-]
-
-// Handle menu click
-const handleMenuClick = (item) => {
-    activeMenu.value = item.key
-
-    // إذا كان له route، استخدم Inertia
-    if (item.route) {
-        router.get(route(item.route))
-    }
-    // وإلا لا تفعل شيء (مثل #)
-}
+defineExpose({
+    toggleMobile,
+});
 </script>
 
-<template>
-    <aside class="right-0">
-        <div class="side-menu-fixed" :class="{ 'collapsed': collapsed }">
-            <el-menu :default-active="activeMenu" class="sidebar-menu right-0" :collapse="collapsed">
-                <template v-for="item in menuItems" :key="item.key">
-                    <!-- Menu Item with Children (SubMenu) -->
-                    <el-sub-menu v-if="item.children" :index="item.key">
-                        <template #title>
-                            <el-icon>
-                                <component :is="item.icon" />
-                            </el-icon>
-                            <span>{{ item.title }}</span>
-                        </template>
-
-                        <el-menu-item v-for="child in item.children" :key="child.key" :index="child.key">
-                            <!-- Grade Selector for Students -->
-                            <div v-if="child.hasGradeSelector" class="grade-selector-wrapper">
-                                <el-select v-model="selectedGrade" placeholder="عرض الطلاب.."
-                                    @change="handleGradeChange" class="grade-select" size="small">
-                                    <el-option v-for="grade in grades" :key="grade.id" :label="`الصف ${grade.name}`"
-                                        :value="grade.id" />
-                                </el-select>
-                            </div>
-
-                            <!-- Regular Menu Item with Route -->
-                            <Link v-else-if="child.route" :href="route(child.route)" class="menu-child-link">
-                                {{ child.title }}
-                            </Link>
-
-                            <!-- Menu Item without route (مثل #) -->
-                            <span v-else @click.prevent="handleMenuClick(child)" class="menu-child-link">
-                                {{ child.title }}
-                            </span>
-                        </el-menu-item>
-                    </el-sub-menu>
-
-                    <!-- Menu Item without Children -->
-                    <el-menu-item v-else :index="item.key">
-                        <Link v-if="item.route" :href="route(item.route)" class="menu-item-link">
-                            <el-icon>
-                                <component :is="item.icon" />
-                            </el-icon>
-                            <span>{{ item.title }}</span>
-                        </Link>
-
-                        <div v-else @click.prevent="handleMenuClick(item)" class="menu-item-link">
-                            <el-icon>
-                                <component :is="item.icon" />
-                            </el-icon>
-                            <span>{{ item.title }}</span>
-                        </div>
-                    </el-menu-item>
-                </template>
-            </el-menu>
-        </div>
-
-    </aside>
-
-</template>
-
 <style scoped>
-.side-menu-fixed {
+/* Modern Sidebar Styles - Dark Theme */
+.modern-sidebar {
     position: fixed;
     right: 0;
     top: 60px;
-    width: 220px;
-    height: calc(100vh - 60px);
-    background: #1a1a1a;
-    /* ✅ خلفية سوداء */
+    width: 250px;
+    height: 100vh;
+    background: #000000;
+    box-shadow: -2px 0 20px rgba(0, 0, 0, 0.5);
+    z-index: 1000;
+    display: flex;
+    flex-direction: column;
     overflow-y: auto;
-    transition: width 0.3s;
-    z-index: 999;
+    overflow-x: hidden;
+    border-left: 1px solid rgba(255, 255, 255, 0.1);
 }
 
-.side-menu-fixed.collapsed {
-    width: 64px;
+.modern-sidebar.collapsed {
+    width: 80px;
 }
 
-.sidebar-menu {
-    border: none;
-    background: #1a1a1a;
-    /* ✅ خلفية سوداء */
+.modern-sidebar.rtl {
+    right: 0;
+    left: auto;
 }
 
-.menu-item-link,
-.menu-child-link {
+/* Sidebar Header */
+.sidebar-header {
+    padding: 24px 20px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    position: relative;
     display: flex;
     align-items: center;
-    width: 100%;
-    color: inherit;
-    text-decoration: none;
-    gap: 10px;
-    font-size: 15px;
-    /* ✅ زيادة حجم الخط */
+    justify-content: space-between;
 }
 
-.menu-child-link {
+.logo-container {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    transition: all 0.3s;
+}
+
+.logo-icon {
+    width: 48px;
+    height: 48px;
+    background: #ffffff;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #000000;
+    flex-shrink: 0;
+}
+
+.logo-text h2 {
+    color: #ffffff;
+    font-size: 18px;
+    font-weight: 700;
+    margin: 0;
+    line-height: 1.2;
+}
+
+.logo-text p {
+    color: rgba(255, 255, 255, 0.6);
+    font-size: 11px;
+    margin: 4px 0 0;
+}
+
+.collapse-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.1);
+    border: none;
+    color: #ffffff;
     cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+}
+
+.collapse-btn:hover {
+    background: rgba(255, 255, 255, 0.2);
+    transform: scale(1.05);
+}
+
+.collapse-btn.collapsed .el-icon {
+    transform: rotate(180deg);
 }
 
 /* Grade Selector */
-.grade-selector-wrapper {
-    width: 100%;
-    padding: 5px 0;
+.grade-selector-container {
+    padding: 20px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
 }
 
-.grade-select {
+.grade-selector {
     width: 100%;
 }
 
-:deep(.grade-select .el-input__wrapper) {
-    background: #0d0d0d;
-    /* ✅ خلفية أغمق للـ select */
-    border: 1px solid #333;
+:deep(.grade-selector .el-input__wrapper) {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.2);
     box-shadow: none;
 }
 
-:deep(.grade-select .el-input__inner) {
-    color: white;
-    font-size: 14px;
-    /* ✅ زيادة حجم الخط */
+:deep(.grade-selector .el-input__inner) {
+    color: #ffffff;
 }
 
-:deep(.grade-select .el-input__wrapper:hover) {
-    border-color: #3498db;
+:deep(.grade-selector .el-input__inner::placeholder) {
+    color: rgba(255, 255, 255, 0.5);
 }
 
-:deep(.grade-select .el-select__caret) {
-    color: rgba(255, 255, 255, 0.6);
+:deep(.grade-selector .el-input__suffix) {
+    color: #ffffff;
 }
 
-/* Menu Styles */
+/* Menu Container */
+.sidebar-menu-container {
+    flex: 1;
+    padding: 16px 12px;
+}
+
+.sidebar-menu {
+    background: transparent;
+    border: none;
+}
+
+/* Menu Item Styles */
 :deep(.el-menu-item),
 :deep(.el-sub-menu__title) {
-    color: rgba(255, 255, 255, 0.9);
-    /* ✅ نص أوضح */
-    padding-left: 20px !important;
-    font-size: 15px;
-    /* ✅ زيادة حجم الخط */
-    min-height: 50px;
-    /* ✅ زيادة ارتفاع العناصر */
-    background-color: #1a1a1a !important;
-    /* ✅ خلفية سوداء دائماً */
-}
-
-/* Icon Size */
-:deep(.el-menu-item .el-icon),
-:deep(.el-sub-menu__title .el-icon) {
-    font-size: 20px;
-    /* ✅ زيادة حجم الأيقونات */
-    margin-left: 10px;
+    height: 48px;
+    line-height: 48px;
+    color: rgba(255, 255, 255, 0.8);
+    border-radius: 10px;
+    margin-bottom: 4px;
+    transition: all 0.2s;
+    background-color: transparent !important;
 }
 
 :deep(.el-menu-item:hover),
-:deep(.el-menu-item.is-active),
 :deep(.el-sub-menu__title:hover) {
-    background-color: #0d0d0d !important;
-    /* ✅ أغمق عند الـ hover */
-    color: white !important;
+    background: rgba(255, 255, 255, 0.08) !important;
+    color: #ffffff;
 }
 
-:deep(.el-sub-menu .el-menu-item) {
-    background-color: #0d0d0d !important;
-    /* ✅ خلفية أغمق للقوائم الفرعية */
-    padding-left: 50px !important;
-    min-height: 48px;
+:deep(.el-menu-item.is-active) {
+    background: rgba(255, 255, 255, 0.12) !important;
+    color: #ffffff;
+}
+
+.menu-item-content {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+}
+
+.icon-wrapper {
+    width: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.menu-title {
+    flex: 1;
     font-size: 14px;
-    /* ✅ حجم خط القوائم الفرعية */
+    font-weight: 500;
+}
+
+.bullet-point {
+    width: 4px;
+    height: 4px;
+    background: rgba(255, 255, 255, 0.5);
+    border-radius: 50%;
+    margin-left: 8px;
+}
+
+.menu-link {
+    text-decoration: none;
+    color: inherit;
+    display: block;
+    width: 100%;
+}
+
+/* Submenu Styles */
+:deep(.el-sub-menu .el-menu-item) {
+    padding-left: 52px !important;
+    background: rgba(255, 255, 255, 0.03) !important;
+    margin: 2px 0;
 }
 
 :deep(.el-sub-menu .el-menu-item:hover) {
-    background-color: #000000 !important;
-    /* ✅ أسود تماماً عند الـ hover */
+    background: rgba(255, 255, 255, 0.08) !important;
 }
 
-:deep(.el-sub-menu__icon-arrow) {
-    color: rgba(255, 255, 255, 0.6);
+/* Grade Selector in Submenu */
+.grade-selector-wrapper {
+    width: 100%;
+    padding: 4px 0;
+}
+
+.selector-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 13px;
+}
+
+.inline-grade-select {
+    width: 100%;
+}
+
+:deep(.inline-grade-select .el-input__wrapper) {
+    background: rgba(255, 255, 255, 0.05);
+    border-color: rgba(255, 255, 255, 0.2);
+    box-shadow: none;
+}
+
+:deep(.inline-grade-select .el-input__inner) {
+    color: #ffffff;
+}
+
+/* Coming Soon Badge */
+.coming-soon {
+    font-size: 10px;
+    padding: 2px 8px;
+    margin-right: auto;
+    font-weight: normal;
+}
+
+/* Sidebar Footer */
+.sidebar-footer {
+    padding: 20px;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    margin-top: auto;
+}
+
+.user-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.user-avatar {
+    background: rgba(255, 255, 255, 0.1);
+    color: #ffffff;
+}
+
+.user-details {
+    flex: 1;
+}
+
+.user-name {
+    color: #ffffff;
     font-size: 14px;
+    font-weight: 600;
+    margin: 0;
 }
 
-/* Active Menu Item */
-:deep(.el-menu-item.is-active) {
-    background-color: #3498db !important;
-    /* ✅ لون مميز للعنصر النشط */
-    color: white !important;
+.user-role {
+    color: rgba(255, 255, 255, 0.6);
+    font-size: 11px;
+    margin: 2px 0 0;
 }
 
-/* Custom Scrollbar */
-.side-menu-fixed::-webkit-scrollbar {
-    width: 6px;
+.logout-btn {
+    width: 100%;
+    color: rgba(255, 255, 255, 0.7);
+    justify-content: center;
+    gap: 8px;
 }
 
-.side-menu-fixed::-webkit-scrollbar-track {
-    background: #0d0d0d;
+.logout-btn:hover {
+    color: #ff6b6b;
+    background: rgba(255, 107, 107, 0.1);
 }
 
-.side-menu-fixed::-webkit-scrollbar-thumb {
-    background: #333;
-    border-radius: 3px;
+/* Mobile Overlay */
+.mobile-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.7);
+    z-index: 999;
+    display: none;
 }
 
-.side-menu-fixed::-webkit-scrollbar-thumb:hover {
-    background: #555;
+/* Transitions */
+.fade-enter-active,
+.fade-leave-active {
+    transition: opacity 0.3s;
+}
+
+.fade-enter-from,
+.fade-leave-to {
+    opacity: 0;
+}
+
+/* Scrollbar Styling */
+.modern-sidebar::-webkit-scrollbar {
+    width: 4px;
+}
+
+.modern-sidebar::-webkit-scrollbar-track {
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.modern-sidebar::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 2px;
+}
+
+.modern-sidebar::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.3);
 }
 
 /* Responsive */
 @media (max-width: 768px) {
-    .side-menu-fixed {
-        transform: translateX(-100%);
+    .modern-sidebar {
+        transform: translateX(100%);
     }
 
-    .side-menu-fixed:not(.collapsed) {
+    .modern-sidebar.mobile-open {
         transform: translateX(0);
     }
+
+    .mobile-overlay {
+        display: block;
+    }
+}
+</style>
+
+<style>
+/* Global styles for dark theme popper */
+.dark-select-popper {
+    background: #1a1a1a !important;
+    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+}
+
+.dark-select-popper .el-select-dropdown__item {
+    color: #ffffff !important;
+}
+
+.dark-select-popper .el-select-dropdown__item:hover {
+    background: rgba(255, 255, 255, 0.1) !important;
+}
+
+.dark-select-popper .el-select-dropdown__item.selected {
+    background: rgba(255, 255, 255, 0.15) !important;
+    color: #ffffff !important;
+}
+
+.dark-select-popper .el-popper__arrow::before {
+    background: #1a1a1a !important;
+    border-color: rgba(255, 255, 255, 0.1) !important;
 }
 </style>

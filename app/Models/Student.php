@@ -6,6 +6,8 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+// use Illuminate\Database\Query\Builder;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Auth;
 
 class Student extends Model
@@ -195,6 +197,27 @@ class Student extends Model
                 : 0,
         ];
     }
+      public function scopeFilter(Builder $builder, array $filters)
+    {
+        $options = array_merge([
+            'id' => null,
+            'section_id' => null,
+            'grade_id' => null,
+            'bus_id' => null,
+        ], $filters);
+        $builder->when($options['id'], function ($builder, $value) {
+            $builder->where('id', $value);
+        });
+        $builder->when($options['section_id'], function ($builder, $value) {
+            $builder->where('section_id', $value);
+        });
+        $builder->when($options['grade_id'], function ($builder, $value) {
+            $builder->where('grade_id', $value);
+        });
+        $builder->when($options['bus_id'], function ($builder, $value) {
+            $builder->where('bus_is', $value);
+        });
+    }
     protected static function booted()
     {
         static::creating(function ($model) {
@@ -206,5 +229,20 @@ class Student extends Model
                 $model->year_addmited = $school->current_session;
             }
         });
+    }
+ 
+    public function monthlyGrades()
+    {
+        return $this->hasMany(MonthlyGrade::class);
+    }
+
+    public function finalExams()
+    {
+        return $this->hasMany(FinalExam::class);
+    }
+
+    public function termResults()
+    {
+        return $this->hasMany(TermResult::class);
     }
 }

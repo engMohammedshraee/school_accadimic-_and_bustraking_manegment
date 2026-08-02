@@ -8,6 +8,7 @@ use App\Models\Stage;
 use App\Models\Section;
 use App\Models\School;
 use App\Models\Fee;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Grade extends Model
 {
@@ -17,7 +18,10 @@ class Grade extends Model
         'name',
         'stage_id'
     ];
-
+    public function timetables(): HasMany
+    {
+        return $this->hasMany(Timetable::class);
+    }
     // العلاقات
     public function stage()
     {

@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use App\Models\Subject;
 use App\Models\School;
 use App\Models\Teacher;
-
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Section extends Model
 {
@@ -33,14 +33,18 @@ class Section extends Model
     //     );
     // }
     public function teachers()
-{
-    return $this->belongsToMany(
-        Teacher::class,
-        'subjects',     // الجدول الوسيط
-        'section_id',   // Foreign key في subjects table
-        'teacher_id'    // Foreign key في subjects table
-    )->distinct();
-}
+    {
+        return $this->belongsToMany(
+            Teacher::class,
+            'subjects',     // الجدول الوسيط
+            'section_id',   // Foreign key في subjects table
+            'teacher_id'    // Foreign key في subjects table
+        )->distinct();
+    }
+       public function timetables(): HasMany
+    {
+        return $this->hasMany(Timetable::class);
+    }
     public function subjects()
     {
         return $this->hasMany(Subject::class);

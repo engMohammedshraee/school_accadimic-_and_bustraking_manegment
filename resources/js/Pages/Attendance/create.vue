@@ -19,7 +19,9 @@ const today = ref(new Date().toISOString().split('T')[0]);
 
 // حالة التحضير لكل طالب
 const attendanceStatus = ref({});
-
+const cameback=()=>{
+    window.history.back();
+}
 // تحقق إذا تم رفع التحضير اليوم للقسم
 const isAttendanceSubmitted = ref(false);
 
@@ -116,7 +118,6 @@ const submitAttendance = () => {
         stage_id: student.stage_id || null,
         grade_id: student.grade_id || null,
         section_id: student.section_id || null,
-        teacher_id: 1,
         attendence_date: today.value, // تأكد من اسم الحقل
         attendence_status: attendanceStatus.value[student.id] || '',
     }));
@@ -127,7 +128,7 @@ const submitAttendance = () => {
     attendanceForm.post(route('attendance.store'), {
         preserveScroll: true,
         onSuccess: () => {
-            isAttendanceSubmitted.value = false;
+            isAttendanceSubmitted.value = true;
             // alert('تم حفظ التحضير بنجاح!');
             // إعادة تحميل الصفحة لعرض الحالة المحدثة
             // window.location.reload();
@@ -210,6 +211,7 @@ const attendanceStats = computed(() => {
                                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
                                 </svg>
+                                
                             </Link>
                             <div>
                                 <h2 class="font-bold text-xl text-gray-800">
@@ -222,11 +224,17 @@ const attendanceStats = computed(() => {
                             </div>
                         </div>
                         <div class="flex space-x-3 rtl:space-x-reverse">
-                            <button @click="initializeAttendance"
+                            <button v-if="!isAttendanceSubmitted" @click="initializeAttendance"
                                 class="px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-700 rounded-lg font-medium text-sm transition-colors duration-200"
                                 :disabled="isAttendanceSubmitted"
-                                :class="{ 'opacity-50 cursor-not-allowed': isAttendanceSubmitted }">
-                                إعادة تعيين
+                                :class="{ 'opacity-50 cursor-not-allowed': isAttendanceSubmitted }"
+                                >
+                              'اعادة تعيين 
+                            </button>
+                            <button v-else @click="cameback"
+                                class="px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-700 rounded-lg font-medium text-sm transition-colors duration-200"
+                             >
+                              رجوع 
                             </button>
                             
                             <button @click="submitAttendance" :disabled="attendanceForm.processing || isAttendanceSubmitted"

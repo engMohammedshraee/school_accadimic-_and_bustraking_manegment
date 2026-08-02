@@ -8,7 +8,8 @@ use Illuminate\Database\Eloquent\Collection;
 interface StudentRepositoryInterface
 {
     public function create(array $data): Student;
-    public function update($request,$id);
+    public function getallstudents(array $filters);
+    public function update($request,int $id);
     public function delete(Student $student): bool;
     public function findById(int $id): ?Student;
     public function findByUserId(int $userId): ?Student;

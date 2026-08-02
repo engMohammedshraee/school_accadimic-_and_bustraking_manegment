@@ -377,7 +377,7 @@ const deleteteacher = (teacher) => {
 
                             <!-- Show Teacher Subjects Option -->
                             <el-dropdown-item>
-                              <Link :href="route('teachers.show', teacher.id)"
+                              <Link :href="route('teacher.subjects', teacher.id)"
                                 class="flex items-center gap-2 text-green-600 w-full" title="مواد المعلم">
                                 <el-icon :size="18">
                                   <View />

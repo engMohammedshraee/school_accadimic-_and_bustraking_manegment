@@ -20,7 +20,7 @@ trait HasUserValidation
             'username' => 'nullable|string|max:255|unique:users,username' . ($userId ? ",$userId" : ""),
             // كلمة المرور مطلوبة فقط عند الإنشاء
             'password' => $userId ? 'nullable|string|min:6' : 'required|string|min:6',
-            'user_type' => 'required|string|in:student,parent,teacher',
+            // 'user_type' => 'required|string|in:student,parent,teacher',
             'photo' => 'nullable|image|mimes:jpg,jpeg,png|max:10120',
             'blood_id' => 'nullable|integer|exists:blood_groups,id',
             'birthdate' => 'nullable|date', // حددنا أنه تاريخ

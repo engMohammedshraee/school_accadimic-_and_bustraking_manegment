@@ -19,6 +19,7 @@ class StudentRequest extends FormRequest
 
     public function rules(): array
     {
+    
           $student_id = $this->route('student');
 
 
@@ -29,7 +30,7 @@ class StudentRequest extends FormRequest
        
         return array_merge($this->userRules($student->user_id),[
             // بيانات الطالب الأساسية (جدول users)
-            'parents_ids' => 'required|array|max:255',
+            'parents_ids' => 'required|max:255',
             'parents_ids.*' => 'integer|exists:guardians,id',
             'stage_id' => 'required|integer|exists:stages,id',
             'grade_id' => 'required|integer|exists:grades,id',

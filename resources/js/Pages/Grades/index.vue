@@ -6,11 +6,11 @@ import { ref } from "vue";
 import { computed } from "vue";
 const props = defineProps({
     grades: Object,
-    attendance:Array,
+    attendance: Array,
 });
 const searchQuery = ref("");
 const filtergrades = computed(() => {
-    if(!searchQuery.value) {
+    if (!searchQuery.value) {
         return props.grades;
     }
     const q = searchQuery.value.toLowerCase();
@@ -57,17 +57,16 @@ const filtergrades = computed(() => {
                             </div>
 
                             <div class="flex items-center space-x-4 rtl:space-x-reverse">
-                            <!-- زر إضافة جديد -->
-                            <Link
-                                :href="route('grades.create')"
-                                class="inline-flex items-center px-6 py-3 bg-gradient-to-r from-green-500 to-emerald-600 text-white font-semibold rounded-xl shadow-lg hover:shadow-xl hover:scale-105 transform transition-all duration-300"
-                            >
-                                <svg class="w-5 h-5 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
-                                </svg>
-                                إضافة فصل جديد
-                            </Link>
-                        </div>
+                                <!-- زر إضافة جديد -->
+                                <Link :href="route('grades.create')"
+                                    class="inline-flex items-center px-6 py-3 bg-gradient-to-r from-green-500 to-emerald-600 text-white font-semibold rounded-xl shadow-lg hover:shadow-xl hover:scale-105 transform transition-all duration-300">
+                                    <svg class="w-5 h-5 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+                                    </svg>
+                                    إضافة فصل جديد
+                                </Link>
+                            </div>
                         </div>
                     </div>
 
@@ -86,7 +85,7 @@ const filtergrades = computed(() => {
                                 </div>
                             </div>
                         </div>
-                          <div class="bg-white/20 backdrop-blur-sm rounded-2xl p-4 border border-white/30">
+                        <div class="bg-white/20 backdrop-blur-sm rounded-2xl p-4 border border-white/30">
                             <div class="flex items-center justify-between">
                                 <div>
                                     <p class="text-red-50 text-2xl">عدد الطلاب</p>
@@ -114,7 +113,7 @@ const filtergrades = computed(() => {
                             </div>
                         </div>
 
-                      
+
 
                         <div class="bg-white/20 backdrop-blur-sm rounded-2xl p-4 border border-white/30">
                             <div class="flex items-center justify-between">
@@ -199,8 +198,8 @@ const filtergrades = computed(() => {
                                             <div class="mr-4">
                                                 <h4
                                                     class="font-bold text-gray-800 dark:text-white text-lg group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
-                                                    <Link :href="route('student.grade',grade.id)">
-                                                    {{ grade.name || "غير محدد" }}
+                                                    <Link :href="route('student.grade', grade.id)">
+                                                        {{ grade.name || "غير محدد" }}
 
                                                     </Link>
                                                 </h4>
@@ -248,7 +247,8 @@ const filtergrades = computed(() => {
                                             class="flex items-center font-semibold text-gray-800 dark:text-gray-400">
                                             طالب
                                         </span>
-                                        <span v-else class="flex items-center font-semibold text-gray-800 dark:text-gray-400">
+                                        <span v-else
+                                            class="flex items-center font-semibold text-gray-800 dark:text-gray-400">
                                             طلاب
                                         </span>
 
@@ -312,11 +312,11 @@ const filtergrades = computed(() => {
                                 إلى
                                 <span class="font-semibold text-gray-800 dark:text-white">{{
                                     grades?.length || 0
-                                }}</span>
+                                    }}</span>
                                 من
                                 <span class="font-semibold text-gray-800 dark:text-white">{{
                                     grades?.length || 0
-                                }}</span>
+                                    }}</span>
                                 طالب
                             </div>
 
@@ -364,7 +364,8 @@ const filtergrades = computed(() => {
                                         <p class="text-sm text-gray-600 dark:text-gray-400">
                                             مستوى الحضور
                                         </p>
-                                        <p class="font-bold text-gray-800 dark:text-white">{{ props.attendance.attendance_rate }}%</p>
+                                        <p class="font-bold text-gray-800 dark:text-white">{{
+                                            props.attendance.attendance_rate }}%</p>
                                     </div>
                                 </div>
 

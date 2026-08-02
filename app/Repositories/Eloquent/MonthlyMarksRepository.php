@@ -2,6 +2,7 @@
 
 namespace App\Repositories\Eloquent;
 
+use App\Models\MonthlyGrade;
 use App\Models\MonthlyMark;
 use App\Models\School;
 use App\Models\Stage;
@@ -14,23 +15,22 @@ use Inertia\Inertia;
 
 class MonthlyMarksRepository implements MonthlyMarksinterface
 {
-    public function index()
+    public function index( array $filter)
     {
-        $data['schoolmontlymarks'] = School::with(['monthlymarks.student.user', 'monthlymarks.subject'])
-            ->findorfail(Auth::user()->school_id);
-        $data['stages'] = Stage::where('school_id', Auth::user()->school_id)->get();
-        return $data;
+        $monthlymarks=MonthlyGrade::with(['student.user:id,name','assignment.subject:id,name','assignment.section:id,name','assignment.grade:id,name'])
+        ->filter($filter)->where('school_id',Auth::user()->school_id)->paginate(15);
+    return $monthlymarks;
     }
     public function show($id)
     {
-   
+
         $subject = SubjectAssignment::with([
-            
+
             'section',
             'subject'
         ])
-        ->where('section_id',$id)
-        ->first();
+            ->where('section_id', $id)
+            ->first();
         // dd($subject->section->students);
         $students = $subject->section->students->map(fn($student) => [
             'id'   => $student->id,
@@ -41,7 +41,7 @@ class MonthlyMarksRepository implements MonthlyMarksinterface
         $data['students'] = $students;
         return $data;
     }
-    public function store($request)
+    public function store1($request)
     {
         try {
             foreach ($request->grades as $student_id => $grade) {
@@ -60,11 +60,43 @@ class MonthlyMarksRepository implements MonthlyMarksinterface
                     'homework' => $grade['homework'],
                     'attendance' => $grade['attendance'],
                     'total' => $grade['total'],
-                    // 'term'=>$request->term,
-                    'teacher_id' => $request->teacher_id,
+                    'term' => $request->term,
+                    'teacher_id' => 2,
 
 
                 ]);
+            }
+            return [
+                'success' => true
+            ];
+        } catch (\Exception $e) {
+            return [
+                'success' => false,
+                'message' => $e->getMessage()
+            ];
+        }
+    }
+    public function store($request)
+    {
+        try {
+            foreach ($request->grades as $student_id => $grade) {
+     
+                MonthlyGrade::create([
+                    'student_id' => $grade['student_id'],
+                    'school_id' => 1,
+                    'subject_assignment_id' => $request->subject_assignment_id,
+                    'month_number' => $request->month_number,
+                    'academic_year' => $request->academic_year,
+                    'term_id' => $request->term,
+                    'written' => $grade['written'],
+                    'oral' => $grade['oral'],
+                    'homework' => $grade['homework'],
+                    'attendance' => $grade['attendance'],
+                    'total' => $grade['total'],
+
+                ]);
+
+             
             }
             return [
                 'success' => true
@@ -97,7 +129,7 @@ class MonthlyMarksRepository implements MonthlyMarksinterface
                     ->where('stage_id', $request->stage_id)
                     ->where('academic_year', $request->academic_year)
                     ->where('month_number', $request->month_number)
-                    ->with('subject'); 
+                    ->with('subject');
             }
         ])->findOrFail($id);
         return $studentmonthlymarks;

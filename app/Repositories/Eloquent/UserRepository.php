@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\DB;
 class UserRepository implements UserRepositoryInterface
 {
     use FilesTrait;
-    public function create($request)
+    public function create( $request)
     {
         $user_data = $request->except('photo');
         if (! $request->hasFile('photo')) {

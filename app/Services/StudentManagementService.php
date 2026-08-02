@@ -40,27 +40,27 @@ class StudentManagementService
     }
 
 
-    public function updateStudent(int $studentId, array $data): array
-    {
-        try {
-            $student = $this->studentRepository->findById($studentId);
+    // public function updateStudent(int $studentId, array $data): array
+    // {
+    //     try {
+    //         $student = $this->studentRepository->findById($studentId);
 
-            if (!$student) {
-                return ['success' => false, 'message' => 'الطالب غير موجود'];
-            }
+    //         if (!$student) {
+    //             return ['success' => false, 'message' => 'الطالب غير موجود'];
+    //         }
 
-            $updated = $this->studentRepository->update($student, $data);
+    //         $updated = $this->studentRepository->update($student, $data);
 
-            return [
-                'success' => $updated,
-                'message' => $updated ? 'تم تحديث بيانات الطالب' : 'فشل في التحديث',
-                'student' => $student->fresh()
-            ];
-        } catch (Exception $e) {
-            Log::error('Update student failed: ' . $e->getMessage());
-            return ['success' => false, 'message' => 'حدث خطأ أثناء التحديث'];
-        }
-    }
+    //         return [
+    //             'success' => $updated,
+    //             'message' => $updated ? 'تم تحديث بيانات الطالب' : 'فشل في التحديث',
+    //             'student' => $student->fresh()
+    //         ];
+    //     } catch (Exception $e) {
+    //         Log::error('Update student failed: ' . $e->getMessage());
+    //         return ['success' => false, 'message' => 'حدث خطأ أثناء التحديث'];
+    //     }
+    // }
 
     public function updateStudentUser(int $studentId, array $userData): array
     {
@@ -136,7 +136,7 @@ class StudentManagementService
             return ['success' => false, 'message' => 'حدث خطأ أثناء جلب البيانات'];
         }
     }
-    public function getStudentMonthlyDegrees($id)
+    public function getStudentMonthlyDegrees( $id=null)
     {
 
         $student = $this->studentRepository->getStudentMonthlyDegrees($id);

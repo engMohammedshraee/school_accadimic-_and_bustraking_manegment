@@ -27,11 +27,11 @@ class MonthlyMarksController extends Controller
     {
         return $this->monthly_marks->getallmontlymarks();
     }
-    public function studentmonthlymarks(Request $request,$id)
+    public function studentmonthlymarks(Request $request, $id)
     {
         // dd($request);
 
-        
+
         // $studentmonthlymarks = Student::with([
         //     'user',
         //     'section',
@@ -46,8 +46,7 @@ class MonthlyMarksController extends Controller
         //     }
         // ])->findOrFail($id);
         // dd($studentmonthlymarks);
-        return $this->monthly_marks->studentmonthlymarks($request,$id);
-       
+        return $this->monthly_marks->studentmonthlymarks($request, $id);
     }
 
     /**
@@ -63,7 +62,7 @@ class MonthlyMarksController extends Controller
      */
     public function store(StoreMonthlyMarksRequest $request)
     {
-        // dd($request);
+        // dd($request->all());
         return $this->monthly_marks->storemonthlymarks($request);
     }
 
@@ -74,7 +73,7 @@ class MonthlyMarksController extends Controller
     {
         // dd($subject_id);
         //this return to create page with subject
-        return $this->monthly_marks->teachermarksinpts($section_id);
+        return $this->monthly_marks->teachermarksinpts(2);
     }
 
     /**

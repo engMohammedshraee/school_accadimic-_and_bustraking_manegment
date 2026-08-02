@@ -15,7 +15,7 @@ interface SchoolRepositoryInterface
     public function create(array $data): School;
     public function update(School $school, array $data): bool;
     public function delete(School $school): bool;
-    public function getSchoolStats(int $schoolId): array;
+    public function getSchoolStats(int $schoolId);
     public function activateSchool(School $school): bool;
     public function suspendSchool(School $school): bool;
 }

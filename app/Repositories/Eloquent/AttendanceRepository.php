@@ -5,6 +5,7 @@ namespace App\Repositories\Eloquent;
 use App\Models\Attendance;
 use App\Models\Stage;
 use App\Models\Student;
+use App\Models\Teacher;
 use Illuminate\Support\Facades\Auth;
 
 use App\Repositories\Contracts\AttendanceInterface;
@@ -39,7 +40,8 @@ class AttendanceRepository implements AttendanceInterface
         return $students;
     }
     public function store($request)
-    {
+    { 
+        $teacher_id=Teacher::find(Auth::user()->id)->id;
         try {
             foreach ($request->attendances as $attendanceData) {
                 // تحويل حالة الحضور
@@ -65,7 +67,7 @@ class AttendanceRepository implements AttendanceInterface
                     'stage_id' => $attendanceData['stage_id'] ?? null,
                     'grade_id' => $attendanceData['grade_id'] ?? null,
                     'section_id' => $attendanceData['section_id'] ?? null,
-                    'teacher_id' => $attendanceData['teacher_id'] ?? null,
+                    'teacher_id' => 2 ?? null,
                     'attendence_date' => $attendanceData['attendance_date'] ?? now()->format('Y-m-d'),
                     'attendence_status' => $attendance_status
                 ]);
@@ -80,7 +82,7 @@ class AttendanceRepository implements AttendanceInterface
             // إرجاع رسالة الخطأ للمساعدة في التصحيح
             return [
                 'success' => false,
-                // 'message' => 'حدث خطأ: ' . $e->getMessage(),
+                'message' => 'حدث خطأ: ' . $e->getMessage(),
                 // 'error' => $e->getMessage() // إضافة هذه السطر للمساعدة في التصحيح
             ];
             // return $e->getMessage();

@@ -14,7 +14,8 @@ class StoreMonthlyMarksRequest extends FormRequest
     public function authorize(): bool
     {
         // Adjust authorization logic as needed
-        return Auth::check();
+        return true;
+        // return Auth::check();
         // Or use: return true; if you handle authorization elsewhere
     }
 
@@ -25,6 +26,7 @@ class StoreMonthlyMarksRequest extends FormRequest
      */
     public function rules(): array
     {
+        // dd($this->all());
         return [
             // General information
             'month_number' => [
@@ -38,34 +40,34 @@ class StoreMonthlyMarksRequest extends FormRequest
             //     'string',
             //     'max:50',
             // ],
-            'academic_year' => [
-                'required',
-                'string',
-                'regex:/^\d{4}-\d{4}$/',
-            ],
-            // 'term' => [
+            // 'academic_year' => [
             //     'required',
-            //     'int',
-            //     // 'in:term1,term2,term3',
+            //     'string',
+            //     'regex:/^\d{4}-\d{4}$/',
             // ],
+            'term' => [
+                'required',
+                'int',
+                // 'in:term1,term2,term3',
+            ],
             
             // Foreign key references
-            'teacher_id' => [
-                'required',
-                'integer',
-                'exists:teachers,id',
-            ],
+            // 'teacher_id' => [
+            //     'required',
+            //     'integer',
+            //     'exists:teachers,id',
+            // ],
          
-            'grade_id' => [
-                'required',
-                'integer',
-                'exists:grades,id',
-            ],
-            'section_id' => [
-                'required',
-                'integer',
-                'exists:sections,id',
-            ],
+            // 'grade_id' => [
+            //     'required',
+            //     'integer',
+            //     'exists:grades,id',
+            // ],
+            // 'section_id' => [
+            //     'required',
+            //     'integer',
+            //     'exists:sections,id',
+            // ],
             
             // Grades array validation الدرجات
             'grades' => [
@@ -80,11 +82,11 @@ class StoreMonthlyMarksRequest extends FormRequest
                 // Optional: Validate student belongs to the specified section
                 // Rule::exists('student_section', 'student_id')->where('section_id', $this->section_id),
             ],
-            'grades.*.subject_id' => [
-                'required',
-                'integer',
-                'exists:subjects,id',
-            ],
+            // 'grades.*.subject_id' => [
+            //     'required',
+            //     'integer',
+            //     'exists:subjects,id',
+            // ],
             'grades.*.written' => [
                 'required',
                 'integer',
@@ -109,11 +111,16 @@ class StoreMonthlyMarksRequest extends FormRequest
                 'min:0',
                 'max:100', // Adjust max value as needed
             ],
-               'grades.*.stage_id' => [
-                'required',
+            //    'grades.*.stage_id' => [
+            //     'required',
+            //     'integer',
+            //     'exists:stages,id',
+            // ],
+            'subject_assignment_id'=>[
+                  'required',
                 'integer',
-                'exists:stages,id',
-            ],
+                'exists:subject_assignments,id',
+            ]
         ];
     }
 

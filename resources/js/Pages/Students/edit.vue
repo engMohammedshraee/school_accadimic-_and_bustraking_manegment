@@ -17,7 +17,7 @@ const props = defineProps({
 const step = ref(1);
 const form = useForm({
     bus_number: props.student?.bus_id || "",
-    parent_ids:
+    parents_ids:
         props.student?.guardians?.map(guardian => guardian.id),
     name: props.student?.user?.name || "",
     address: props.student?.user?.address || "",
@@ -95,7 +95,7 @@ const step1Errors = computed(() => {
         "blood_id",
         "birthdate",
         "photo",
-        "parent_ids",
+        "parents_ids",
     ];
     return Object.keys(form.errors)
         .filter((key) => step1Fields.includes(key))
@@ -273,16 +273,15 @@ const submit = () => {
                                                     ></label
                                                 >
                                                 <el-select
-                                                    v-model="form.parent_ids"
+                                                    v-model="form.parents_ids"
                                                     multiple
                                                     filterable
                                                     allow-create
                                                     default-first-option
-                                                    :reserve-keyword="false"
                                                     placeholder="اختر ولي الامر.."
                                                     class="w-full border-2 text-indigo-600 rounded-lg"
                                                     :class="
-                                                        showError('parent_ids')
+                                                        showError('parents_ids')
                                                             ? 'border-red-500'
                                                             : 'border-indigo-500'
                                                     "
@@ -299,11 +298,11 @@ const submit = () => {
 
                                                 <div
                                                     v-if="
-                                                        showError('parent_ids')
+                                                        showError('parents_ids')
                                                     "
                                                     class="text-red-500 text-sm mt-1"
                                                 >
-                                                    {{ showError("parent_ids") }}
+                                                    {{ showError("parents_ids") }}
                                                 </div>
                                             </div>
 

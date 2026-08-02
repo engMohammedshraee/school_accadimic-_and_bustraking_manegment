@@ -5,6 +5,7 @@ import Navbare  from '@/Components/Navbare.vue';
 import admin_Sidebare from '@/Components/admin_Sidebare.vue';
 import Teacher_sidebare from '@/Components/Teacher_sidebare.vue';
 import Student_sidebare from '@/Components/Student_sidebare.vue';
+import parent_sidebare from '@/Components/parent_sidebare.vue';
 import { usePage } from '@inertiajs/vue3';
 
 const page=usePage();
@@ -23,7 +24,7 @@ onMounted(() => {
         <Navbare ></Navbare>
         <admin_Sidebare  :grades="grades" class="ml-10" dir="rtl" ></admin_Sidebare>
         <!-- <Teacher_sidebare class="ml-10" dir="rtl"></Teacher_sidebare> -->
-        <!-- <Parent_sidebare class="ml-10" dir="rtl"></Parent_sidebare> -->
+         <!-- <parent_sidebare class="ml-10" dir="rtl"></parent_sidebare> -->
         <!-- <Student_sidebare></Student_sidebare>  -->
 
 

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Student;
 use App\Http\Controllers\Controller;
 use App\Models\Guardian;
 use App\Models\Student;
+use App\Models\StudentAccount;
 use App\Services\AttendanceService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -78,7 +79,6 @@ class AttendanceController extends Controller
         $date = date('Y');
         $students = Student::with('user')
             ->where('section_id', $section_id)
-            ->where('year_admitted', $date)
             ->get();
 
         return Inertia::render('Attendance/attendanceReport', [
@@ -88,67 +88,92 @@ class AttendanceController extends Controller
     }
     public function attendanceSearch(Request $request)
     {
-        // dd($request);
-        $date = date('Y');
-        if ($request->section_id == -2) {
-            $parent = Guardian::where('user_id', Auth::user()->id)->first();
-            $students = $parent->cheldrens()->with('user')
-                // ->where('year_admitted', $date)
+        if (!$request->student_id) {
+            $Studentswithattendance = Student::with(['attendance' => function ($query) use ($request) {
+                if ($request->date_from && $request->date_to) {
+                    $query->whereBetween('attendence_date', [$request->date_from, $request->date_to]);
+                }
+            }, 'user'])
+                ->where('section_id', $request->section_id)
                 ->get();
-            $section_ids = $parent->cheldrens->pluck('section_id')->toArray();
         } else {
-            $students = Student::with('user')
-                ->where('section_id', $request->section_id)
-                ->where('year_admitted', $date)
-                ->get();
-            $section_ids = $request->section_id;
-        }
-
-        if ($request->student_id == 0 && $request->section_id != -2) {
             $Studentswithattendance = Student::with(['attendance' => function ($query) use ($request) {
                 if ($request->date_from && $request->date_to) {
                     $query->whereBetween('attendence_date', [$request->date_from, $request->date_to]);
                 }
             }, 'user'])
-                ->where('section_id', $request->section_id)
-                ->where('year_admitted', $date)
-                ->get();
-
-            return Inertia::render('Attendance/attendanceReport', [
-                'students' => $students,
-                'Studentswithattendance' => $Studentswithattendance,
-                'section_id' => $section_ids
-            ]);
-        }elseif($request->student_id == 0 && $request->section_id == -2){
-            $Studentswithattendance = Student::with(['attendance' => function ($query) use ($request) {
-                if ($request->date_from && $request->date_to) {
-                    $query->whereBetween('attendence_date', [$request->date_from, $request->date_to]);
-                }
-            }, 'user'])
-                ->whereIn('id', $students->pluck('id')->toArray())
-                ->where('year_admitted', $date)
-                ->get();
-
-            return Inertia::render('Attendance/attendanceReport', [
-                'students' => $students,
-                'Studentswithattendance' => $Studentswithattendance,
-                'section_id' => -2
-            ]);
+                ->where('id', $request->student_id)->get();
         }
-        else {
-            $Studentswithattendance = Student::with(['attendance' => function ($query) use ($request) {
-                // يمكن إضافة فلترة التاريخ هنا إذا أردت
-                if ($request->date_from && $request->date_to) {
-                    $query->whereBetween('attendence_date', [$request->date_from, $request->date_to]);
-                }
-            }, 'user'])
-                ->where('year_admitted', $date)
-                ->findOrFail($request->student_id);
-            return Inertia::render('Attendance/attendanceReport', [
-                'students' => $students,
-                'Studentswithattendance' => $Studentswithattendance,
-                'section_id'=>$request->section_id
-            ]);
-        }
+
+
+
+        return response()->json($Studentswithattendance);
+
+        // return Inertia::render('Attendance/attendanceReport', [
+        //     'students' => $student,
+        //     'Studentswithattendance' => $Studentswithattendance,
+        //     'section_id' => $request->section_id
+        // ]);
     }
+
+    //  public function attendance_report($section_id)
+    // {
+    //     $students = Student::with('user')
+    //         ->where('section_id', $section_id)
+    //         ->get();
+
+    //     return Inertia::render('Attendance/attendanceReport', [
+    //         'students' => $students,
+    //         'section_id' => $section_id,
+    //         'Studentswithattendance' => null // initial state
+    //     ]);
+    // }
+
+    // public function attendanceSearch(Request $request)
+    // {
+    //     $request->validate([
+    //         'date_from' => 'required|date',
+    //         'date_to' => 'required|date|after_or_equal:date_from',
+    //         'section_id' => 'required|exists:sections,id',
+    //         'student_id' => 'nullable|exists:students,id'
+    //     ]);
+
+    //     // جلب الطلاب حسب القسم
+    //     $students = Student::with('user')
+    //         ->where('section_id', $request->section_id)
+    //         ->get();
+
+    //     // إذا تم اختيار طالب محدد
+    //     if ($request->student_id && $request->student_id != '0') {
+    //         $student = Student::with([
+    //             'attendance' => function ($query) use ($request) {
+    //                 $query->whereBetween('attendence_date', [$request->date_from, $request->date_to]);
+    //             },
+    //             'user'
+    //         ])->find($request->student_id);
+
+    //         return Inertia::render('Attendance/attendanceReport', [
+    //             'students' => $students,
+    //             'section_id' => $request->section_id,
+    //             'Studentswithattendance' => $student
+    //         ]);
+    //     }
+
+    //     // جلب جميع الطلاب مع سجلات الحضور
+    //     $studentsWithAttendance = Student::with([
+    //         'attendance' => function ($query) use ($request) {
+    //             $query->whereBetween('attendence_date', [$request->date_from, $request->date_to]);
+    //         },
+    //         'user'
+    //     ])
+    //     ->where('section_id', $request->section_id)
+    //     ->get();
+
+    //     return Inertia::render('Attendance/attendanceReport', [
+    //         'students' => $students,
+    //         'section_id' => $request->section_id,
+    //         'Studentswithattendance' => $studentsWithAttendance
+    //     ]);
+    // }
+
 }

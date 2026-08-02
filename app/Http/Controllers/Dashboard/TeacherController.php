@@ -12,6 +12,7 @@ use App\Services\service;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
 use App\Http\Requests\Teacher\TeacherRequest;
+use App\Models\User;
 use App\Services\TeacherService;
 
 class TeacherController extends Controller
@@ -28,8 +29,7 @@ class TeacherController extends Controller
     {
 
 
-        return $this->service->getAllteacherForSchool( $request);
-
+        return $this->service->getAllteacherForSchool($request);
     }
 
 
@@ -46,10 +46,9 @@ class TeacherController extends Controller
     public function store(TeacherRequest $request)
     {
         // dd($request->all());
-        
+        // $request = $request;
 
         return $this->service->store($request);
-
     }
 
     /**
@@ -67,6 +66,11 @@ class TeacherController extends Controller
     {
         // dd($id);
         return $this->service->edit((int)$id);
+    }
+    public function teacherSubjects(int $id)
+    {
+        // dd($id);
+        return $this->service->teacherSubjects($id);
     }
 
     /**
@@ -98,7 +102,7 @@ class TeacherController extends Controller
             'buses' => $buses,
         ]);
     }
-    
+
 
     // public function store(TeacherRequest $request)
     // {
@@ -110,22 +114,35 @@ class TeacherController extends Controller
     //         ->with('success', 'Teacher created successfully');
     // }
 
-    public function update(TeacherRequest $request,int $id)
+    public function update(TeacherRequest $request, int $id)
     {
         // DD($request->all());
-        $this->service->update( $request, (int) $id);
+        $this->service->update($request, (int) $id);
 
         return redirect()
             ->route('teachers.index')
             ->with('success', 'Teacher updated successfully');
     }
 
-    public function destroy( int $id)
+    public function destroy(int $id)
     {
         $this->service->delete((int) $id);
 
         return back()->with('success', 'Deleted');
     }
-
-
+    public function teacherattendance()
+    {
+        // $school=School::with('teachers.user:id,name')->find(1);
+        $teachers = User::where('user_type', 'teacher')
+            ->where('school_id', Auth::user()->school_id)->get();
+        return Inertia::render('Attendance/teacherAttendance', [
+            'teachers' => $teachers
+        ]);
+        // dd($school->teachers);
+    }
+    public function teacherattendancestor(Request $request){
+     
+    // dd('mm');
+    dd($request->all());
+    }
 }

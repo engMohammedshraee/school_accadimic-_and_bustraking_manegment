@@ -29,10 +29,10 @@ class DashboardController extends Controller
         
    
         
-        $users=User::Select('id')->get();
+        // $users=User::Select('id')->get();
         $schoolid=Auth::user()->school_id;
 
-        $usersdata =$this->schoolrepositry->getSchoolStats($schoolid);
+        $school =$this->schoolrepositry->getSchoolStats($schoolid);
 
         // $students=$this->studentrepositry->findBySchool($schoolid);
         // $parents=$this->parentrepositry->findBySchool($schoolid);
@@ -40,11 +40,11 @@ class DashboardController extends Controller
          // 'students'=>$students,
             // 'parents'=>$parents,
             // 'buses'=>$buses,
-        $teache=School::find(1);
-        $mm=$teache->teachers()->count();
+        // $teache=School::find(1);
+        // $mm=$teache->teachers()->count();
         return inertia::render('Dashboard',[
            
-            'usersdata'=>$usersdata
+            'school'=>$school
         ]);
 
 

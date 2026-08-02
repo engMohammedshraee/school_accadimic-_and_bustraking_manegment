@@ -18,8 +18,8 @@ class BusLocation extends Model
     ];
 
     protected $casts = [
-        'latitude' => 'float',
-        'longitude' => 'float'
+        'latitude' => 'decimal:8',
+        'longitude' => 'decimal:8'
     ];
 
     // العلاقات

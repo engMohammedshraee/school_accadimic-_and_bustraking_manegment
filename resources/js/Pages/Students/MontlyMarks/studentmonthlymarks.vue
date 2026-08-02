@@ -72,7 +72,19 @@ const getStatusLabel = (percentage) => {
     if (percentage >= 50) return 'ضعيف';
     return 'راسب';
 };
+const students=ref([]);
+const getstudent = async (section_id) => {
 
+  students.value = [];
+
+
+  try {
+    const { data } = await axios.get(route("students.getgrades", section_id));
+    students.value = data;
+  } catch (e) {
+    console.error("Failed to load grades (to)", e);
+  }
+};
 const getStatusIcon = (percentage) => {
     if (percentage >= 70) return '⭐';
     if (percentage >= 50) return '✓';

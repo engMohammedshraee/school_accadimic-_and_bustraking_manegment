@@ -31,10 +31,19 @@ use App\Repositories\Eloquent\StudentPromotionRepository;
 use App\Repositories\Eloquent\ExpensesStudentRepository;
 use App\Repositories\Eloquent\LibraryRepository;
 use App\Repositories\Eloquent\AttendanceRepository;
+use App\Repositories\Eloquent\MonthlyGradeRepository;
+use App\Repositories\Eloquent\FinalExamRepository;
+use App\Repositories\Eloquent\TermResultRepository;
+use App\Repositories\Eloquent\MonthlyMarksRepository;
+use App\Repositories\Eloquent\ParentRepository;
+use App\Repositories\Eloquent\TimetableRepository;
 
-
+use App\Repositories\Contracts\MonthlyGradeRepositoryInterface;
+use App\Repositories\Contracts\FinalExamRepositoryInterface;
+use App\Repositories\Contracts\TermResultRepositoryInterface;
 use App\Repositories\Contracts\AttendanceInterface;
 use App\Repositories\Contracts\BusRepositoryInterface;
+use App\Repositories\Contracts\ClassworkRepositoryInterface;
 use App\Repositories\Contracts\ExpensesStudentInterface;
 use App\Repositories\Contracts\FeesRepositoryInterface;
 use App\Repositories\Contracts\UserRepositoryInterface;
@@ -55,40 +64,47 @@ use App\Repositories\Contracts\ProcessingFeeInterface;
 use App\Repositories\Contracts\ReciptStudentInterface;
 use App\Repositories\Contracts\StudentGraduatedRepositoryInterface;
 use App\Repositories\Contracts\StudentPromotionRepositoryInterface;
-use App\Repositories\Eloquent\MonthlyMarksRepository;
-use App\Repositories\Eloquent\ParentRepository;
+use App\Repositories\Contracts\TimetableRepositoryInterface;
+use App\Repositories\Eloquent\ClassworkRepository;
+use App\Services\Contracts\MonthlyGradeServiceInterface;
+use App\Services\MonthlyGradeService;
+use App\Services\Contracts\FinalExamServiceInterface;
+use App\Services\FinalExamService;
+use App\Services\Contracts\TermResultServiceInterface;
+use App\Services\TermResultService;
 
 class RepositoryServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+
         // Bind Interfaces to Implementations
         $this->app->bind(GradeRepositoryInterface::class, GradeRepository::class);
         $this->app->bind(UserRepositoryInterface::class, UserRepository::class);
-        $this->app->bind(ParentInterface::class,ParentRepository::class);
+        $this->app->bind(ParentInterface::class, ParentRepository::class);
         $this->app->bind(StudentRepositoryInterface::class, StudentRepository::class);
         $this->app->bind(GuardianRepositoryInterface::class, GuardianRepository::class);
         $this->app->bind(HomeLocationRepositoryInterface::class, HomeLocationRepository::class);
         $this->app->bind(BusRepositoryInterface::class, BusRepository::class);
         $this->app->bind(SchoolRepositoryInterface::class, SchoolRepository::class);
-        $this->app->bind(SectionRepositoryInterface::class,SectionRepository::class);
-        $this->app->bind(SubjectRepositoryInterface::class,SubjectRepository::class);
-        $this->app->bind(StageRepositoryInterface::class,StageRepository::class);
-        $this->app->bind(StudentPromotionRepositoryInterface::class,StudentPromotionRepository::class);
-
-    $this->app->bind(
-        StudentGraduatedRepositoryInterface::class,
-        StudentGraduatedRepository::class
-    );
-    $this->app->bind(ProcessingFeeInterface::class,ProcessingFeeRepository::class);
-    $this->app->bind(FeeInvoicesRepositoryInterface::class, FeeInvoicesRepository::class);
-    $this->app->bind(FeesRepositoryInterface::class, FeesRepository::class);
-    $this ->app->bind(ReciptStudentInterface::class,ReciptStudentRepository::class);
-    $this->app->bind(ExpensesStudentInterface::class,ExpensesStudentRepository::class);
-    $this->app->bind(AttendanceInterface::class,AttendanceRepository::class);
-    $this->app->bind(LibraryRepositoryInterface::class,LibraryRepository::class);
-    $this->app->bind(MonthlyMarksinterface::class,MonthlyMarksRepository::class);
-    // $this->app->bind(StudentAccountRepositoryInterface::class, StudentAccountRepository::class);
+        $this->app->bind(SectionRepositoryInterface::class, SectionRepository::class);
+        $this->app->bind(SubjectRepositoryInterface::class, SubjectRepository::class);
+        $this->app->bind(StageRepositoryInterface::class, StageRepository::class);
+        $this->app->bind(StudentPromotionRepositoryInterface::class, StudentPromotionRepository::class);
+        $this->app->bind(TimetableRepositoryInterface::class, TimetableRepository::class);
+        $this->app->bind(
+            StudentGraduatedRepositoryInterface::class,
+            StudentGraduatedRepository::class
+        );
+        $this->app->bind(ProcessingFeeInterface::class, ProcessingFeeRepository::class);
+        $this->app->bind(FeeInvoicesRepositoryInterface::class, FeeInvoicesRepository::class);
+        $this->app->bind(FeesRepositoryInterface::class, FeesRepository::class);
+        $this->app->bind(ReciptStudentInterface::class, ReciptStudentRepository::class);
+        $this->app->bind(ExpensesStudentInterface::class, ExpensesStudentRepository::class);
+        $this->app->bind(AttendanceInterface::class, AttendanceRepository::class);
+        $this->app->bind(LibraryRepositoryInterface::class, LibraryRepository::class);
+        $this->app->bind(MonthlyMarksinterface::class, MonthlyMarksRepository::class);
+        // $this->app->bind(StudentAccountRepositoryInterface::class, StudentAccountRepository::class);
         // Register Services
         $this->app->singleton(StudentRegistrationService::class, function ($app) {
             return new StudentRegistrationService(
@@ -107,8 +123,20 @@ class RepositoryServiceProvider extends ServiceProvider
         //         $app->make(StudentRepositoryInterface::class)
         //     );
         // });
+        $this->app->bind(MonthlyGradeRepositoryInterface::class, MonthlyGradeRepository::class);
 
+        // $this->app->bind(MonthlyGradeRepositoryInterface::class, MonthlyGradeRepository::class);
 
+        $this->app->bind(FinalExamRepositoryInterface::class, FinalExamRepository::class);
+        $this->app->bind(MonthlyGradeServiceInterface::class, MonthlyGradeService::class);
+        $this->app->bind(FinalExamServiceInterface::class, FinalExamService::class);
+        $this->app->bind(TermResultServiceInterface::class, TermResultService::class);
+
+        $this->app->bind(
+            TermResultRepositoryInterface::class,
+            TermResultRepository::class
+        );
+        $this->app->bind(ClassworkRepositoryInterface::class,ClassworkRepository::class);
         $this->app->singleton(StudentManagementService::class, function ($app) {
             return new StudentManagementService(
                 $app->make(StudentRepositoryInterface::class),
@@ -117,6 +145,7 @@ class RepositoryServiceProvider extends ServiceProvider
             );
         });
     }
+    
 
     public function boot(): void
     {

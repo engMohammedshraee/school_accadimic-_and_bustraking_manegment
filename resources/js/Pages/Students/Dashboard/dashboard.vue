@@ -1,66 +1,73 @@
-<script lang="ts" setup>
+<script setup>
 import DashboardLayouts from '@/Layouts/DashboardLayouts.vue';
-import { computed, ref } from "vue";
+import { computed, ref, onMounted } from "vue";
 
 const props = defineProps({
     student: Object
 })
 
-// تجهيز البيانات للعرض
+// تجهيز البيانات للعرض - التعامل مع هيكل البيانات الفعلي
 const monthlyMarks = computed(() => {
-    return props.student?.monthlymarks || [];
+    return props.student?.
+monthly_grades || [];
 });
+
+// الحصول على اسم الشهر بالعربية
+const getMonthName = (monthNumber) => {
+    const months = [
+        'يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو',
+        'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'
+    ];
+    return months[monthNumber - 1] || `الشهر ${monthNumber}`;
+};
 
 // تجميع العلامات حسب الشهر
 const groupedByMonth = computed(() => {
     const groups = {};
-    monthlyMarks.value.forEach(mark => {
+    monthlyMarks.value.forEach((mark) => {
         if (!groups[mark.month_number]) {
             groups[mark.month_number] = {
                 month_number: mark.month_number,
-                month_name: mark.month_name,
+                month_name: getMonthName(mark.month_number),
                 academic_year: mark.academic_year,
                 marks: []
             };
         }
         groups[mark.month_number].marks.push(mark);
     });
-    return Object.values(groups);
+    return Object.values(groups).sort((a, b) => a.month_number - b.month_number);
 });
 
 // الشهر المحدد
 const selectedMonth = ref('all');
 
-// الفلاتر
-const filterType = ref('all'); // all, month
-
 // دالة لحساب مجموع علامات شهر محدد
-const getMonthTotalMarks = (monthName) => {
-    const month = groupedByMonth.value.find(m => m.month_name === monthName);
+const getMonthTotalMarks = (monthNumber) => {
+    const month = groupedByMonth.value.find((m) => m.month_number === monthNumber);
     if (!month) return 0;
-    return month.marks.reduce((acc, mark) => acc + (mark.total || 0), 0);
+    return month.marks.reduce((acc, mark) => acc + parseFloat(mark.total || 0), 0);
 };
 
 // دالة لحساب متوسط شهر محدد
-const getMonthAverage = (monthName) => {
-    const month = groupedByMonth.value.find(m => m.month_name === monthName);
+const getMonthAverage = (monthNumber) => {
+    const month = groupedByMonth.value.find((m) => m.month_number === monthNumber);
     if (!month || month.marks.length === 0) return 0;
-    const total = month.marks.reduce((acc, mark) => acc + (mark.total || 0), 0);
+    const total = month.marks.reduce((acc, mark) => acc + parseFloat(mark.total || 0), 0);
     return ((total / (month.marks.length * 100)) * 100).toFixed(1);
 };
 
 // دالة لحساب عدد مواد شهر محدد
-const getMonthSubjectsCount = (monthName) => {
-    const month = groupedByMonth.value.find(m => m.month_name === monthName);
+const getMonthSubjectsCount = (monthNumber) => {
+    const month = groupedByMonth.value.find((m) => m.month_number === monthNumber);
     return month?.marks.length || 0;
 };
 
 // حساب المجموع الكلي (حسب الشهر المحدد)
 const totalMarks = computed(() => {
     if (selectedMonth.value === 'all') {
-        return monthlyMarks.value.reduce((acc, mark) => acc + (mark.total || 0), 0);
+        return monthlyMarks.value.reduce((acc, mark) => acc + parseFloat(mark.total || 0), 0);
     } else {
-        return getMonthTotalMarks(selectedMonth.value);
+        return getMonthTotalMarks(parseInt(selectedMonth.value));
     }
 });
 
@@ -68,10 +75,10 @@ const totalMarks = computed(() => {
 const averageMarks = computed(() => {
     if (selectedMonth.value === 'all') {
         if (monthlyMarks.value.length === 0) return 0;
-        const total = monthlyMarks.value.reduce((acc, mark) => acc + (mark.total || 0), 0);
+        const total = monthlyMarks.value.reduce((acc, mark) => acc + parseFloat(mark.total || 0), 0);
         return ((total / (monthlyMarks.value.length * 100)) * 100).toFixed(1);
     } else {
-        return getMonthAverage(selectedMonth.value);
+        return getMonthAverage(parseInt(selectedMonth.value));
     }
 });
 
@@ -80,11 +87,11 @@ const subjectsCount = computed(() => {
     if (selectedMonth.value === 'all') {
         return monthlyMarks.value.length;
     } else {
-        return getMonthSubjectsCount(selectedMonth.value);
+        return getMonthSubjectsCount(parseInt(selectedMonth.value));
     }
 });
 
-// معلومات الطالب
+// معلومات الطالب - الوصول من خلال العلاقات
 const studentInfo = computed(() => ({
     name: props.student?.user?.name || 'غير محدد',
     stage: props.student?.stage?.name || 'غير محدد',
@@ -103,15 +110,19 @@ const topSubjects = computed(() => {
     let marks = [];
     
     if (selectedMonth.value === 'all') {
-        marks = monthlyMarks.value;
+        marks = [...monthlyMarks.value];
     } else {
-        const month = groupedByMonth.value.find(m => m.month_name === selectedMonth.value);
-        marks = month?.marks || [];
+        const month = groupedByMonth.value.find((m) => m.month_number === parseInt(selectedMonth.value));
+        marks = month?.marks ? [...month.marks] : [];
     }
     
-    return [...marks]
-        .sort((a, b) => b.total - a.total)
-        .slice(0, 5);
+    return marks
+        .sort((a, b) => parseFloat(b.total) - parseFloat(a.total))
+        .slice(0, 5)
+        .map((mark) => ({
+            ...mark,
+            subject_name: mark.assignment?.subject?.name || 'مادة غير محددة'
+        }));
 });
 
 // إحصائيات الدرجات (حسب الشهر المحدد)
@@ -121,7 +132,7 @@ const stats = computed(() => {
     if (selectedMonth.value === 'all') {
         marks = monthlyMarks.value;
     } else {
-        const month = groupedByMonth.value.find(m => m.month_name === selectedMonth.value);
+        const month = groupedByMonth.value.find((m) => m.month_number === parseInt(selectedMonth.value));
         marks = month?.marks || [];
     }
     
@@ -129,10 +140,10 @@ const stats = computed(() => {
     if (total === 0) return { written: 0, oral: 0, homework: 0, attendance: 0 };
 
     return {
-        written: Math.round((marks.reduce((acc, mark) => acc + mark.written, 0) / (total * 50)) * 100),
-        oral: Math.round((marks.reduce((acc, mark) => acc + mark.oral, 0) / (total * 25)) * 100),
-        homework: Math.round((marks.reduce((acc, mark) => acc + mark.homework, 0) / (total * 25)) * 100),
-        attendance: Math.round((marks.reduce((acc, mark) => acc + mark.attendance, 0) / (total * 25)) * 100)
+        written: Math.round((marks.reduce((acc, mark) => acc + parseFloat(mark.written || 0), 0) / (total * 50)) * 100),
+        oral: Math.round((marks.reduce((acc, mark) => acc + parseFloat(mark.oral || 0), 0) / (total * 25)) * 100),
+        homework: Math.round((marks.reduce((acc, mark) => acc + parseFloat(mark.homework || 0), 0) / (total * 25)) * 100),
+        attendance: Math.round((marks.reduce((acc, mark) => acc + parseFloat(mark.attendance || 0), 0) / (total * 25)) * 100)
     };
 });
 
@@ -143,12 +154,12 @@ const highestGrade = computed(() => {
     if (selectedMonth.value === 'all') {
         marks = monthlyMarks.value;
     } else {
-        const month = groupedByMonth.value.find(m => m.month_name === selectedMonth.value);
+        const month = groupedByMonth.value.find((m) => m.month_number === parseInt(selectedMonth.value));
         marks = month?.marks || [];
     }
     
     if (marks.length === 0) return 0;
-    return Math.max(...marks.map(m => m.total));
+    return Math.max(...marks.map((m) => parseFloat(m.total)));
 });
 
 // أقل درجة (حسب الشهر المحدد)
@@ -158,18 +169,31 @@ const lowestGrade = computed(() => {
     if (selectedMonth.value === 'all') {
         marks = monthlyMarks.value;
     } else {
-        const month = groupedByMonth.value.find(m => m.month_name === selectedMonth.value);
+        const month = groupedByMonth.value.find((m) => m.month_number === parseInt(selectedMonth.value));
         marks = month?.marks || [];
     }
     
     if (marks.length === 0) return 0;
-    return Math.min(...marks.map(m => m.total));
+    return Math.min(...marks.map((m) => parseFloat(m.total)));
 });
 
 // اسم الشهر المحدد للعرض
 const selectedMonthName = computed(() => {
-    if (selectedMonth.value === 'all') return 'العام';
-    return selectedMonth.value;
+    if (selectedMonth.value === 'all') return 'العام الدراسي';
+    const month = groupedByMonth.value.find((m) => m.month_number === parseInt(selectedMonth.value));
+    return month?.month_name || selectedMonth.value;
+});
+
+onMounted(() => {
+    console.log('Full Student Object:', props.student);
+    console.log('Monthly Grades:', props.student?.monthlyGrades);
+    console.log('First Monthly Grade:', props.student?.monthlyGrades?.[0]);
+    
+    if (props.student?.monthlyGrades?.length > 0) {
+        const firstGrade = props.student.monthlyGrades[0];
+        console.log('Subject assignment:', firstGrade.assignment);
+        console.log('Subject name:', firstGrade.assignment?.subject?.name);
+    }
 });
 </script>
 
@@ -188,8 +212,8 @@ const selectedMonthName = computed(() => {
                         </div>
                         <div>
                             <h2 class="text-2xl font-bold text-gray-800">{{ studentInfo.name }}</h2>
-                            <p class="text-gray-600">طالب في الصف {{ studentInfo.grade }} - شعبة {{ studentInfo.section
-                                }}</p>
+                            <p class="text-gray-600">{{ studentInfo.stage }} - الصف {{ studentInfo.grade }} - شعبة {{
+                                studentInfo.section }}</p>
                         </div>
                     </div>
                     <div class="bg-gradient-to-br from-green-50 to-green-100 px-6 py-3 rounded-xl">
@@ -199,7 +223,7 @@ const selectedMonthName = computed(() => {
                 </div>
             </div>
 
-            <!-- بطاقات الإحصائيات - تتغير حسب الشهر المحدد -->
+            <!-- بطاقات الإحصائيات -->
             <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-6">
                 <div class="bg-white rounded-2xl shadow-lg p-6 border-r-4 border-blue-500">
                     <div class="flex items-center justify-between">
@@ -207,7 +231,7 @@ const selectedMonthName = computed(() => {
                             <p class="text-gray-500 text-sm mb-1">
                                 عدد المواد
                                 <span v-if="selectedMonth !== 'all'" class="text-xs text-blue-500 mr-1">
-                                    ({{ selectedMonth }})
+                                    ({{ selectedMonthName }})
                                 </span>
                             </p>
                             <p class="text-3xl font-bold text-gray-800">{{ subjectsCount }}</p>
@@ -228,7 +252,7 @@ const selectedMonthName = computed(() => {
                             <p class="text-gray-500 text-sm mb-1">
                                 المجموع الكلي
                                 <span v-if="selectedMonth !== 'all'" class="text-xs text-green-500 mr-1">
-                                    ({{ selectedMonth }})
+                                    ({{ selectedMonthName }})
                                 </span>
                             </p>
                             <p class="text-3xl font-bold text-gray-800">{{ totalMarks }}</p>
@@ -249,7 +273,7 @@ const selectedMonthName = computed(() => {
                             <p class="text-gray-500 text-sm mb-1">
                                 المعدل العام
                                 <span v-if="selectedMonth !== 'all'" class="text-xs text-purple-500 mr-1">
-                                    ({{ selectedMonth }})
+                                    ({{ selectedMonthName }})
                                 </span>
                             </p>
                             <div class="flex items-baseline gap-1">
@@ -266,7 +290,6 @@ const selectedMonthName = computed(() => {
                             </svg>
                         </div>
                     </div>
-                    <!-- شريط تقدم المعدل -->
                     <div class="mt-3">
                         <el-progress 
                             :percentage="Number(averageMarks)" 
@@ -292,7 +315,6 @@ const selectedMonthName = computed(() => {
                             </svg>
                         </div>
                     </div>
-                    <!-- عرض الشهر الحالي المحدد -->
                     <div class="mt-2 text-sm text-gray-600">
                         <span class="font-medium">المعروض:</span> 
                         <el-tag size="small" :type="selectedMonth === 'all' ? 'info' : 'primary'" effect="light">
@@ -308,7 +330,7 @@ const selectedMonthName = computed(() => {
                     <div class="flex items-center gap-3">
                         <h3 class="text-lg font-bold text-gray-800">العلامات الشهرية</h3>
                         <el-tag v-if="selectedMonth !== 'all'" type="success" effect="dark" size="large" round>
-                            عرض نتائج شهر {{ selectedMonth }}
+                            عرض نتائج شهر {{ selectedMonthName }}
                         </el-tag>
                     </div>
                     <div class="flex items-center gap-4">
@@ -316,9 +338,9 @@ const selectedMonthName = computed(() => {
                             <el-option label="📊 كل الأشهر" value="all" />
                             <el-option 
                                 v-for="month in groupedByMonth" 
-                                :key="month.month_name" 
+                                :key="month.month_number" 
                                 :label="`📅 ${month.month_name}`" 
-                                :value="month.month_name" 
+                                :value="month.month_number" 
                             />
                         </el-select>
                         <el-button type="primary" plain>
@@ -334,8 +356,8 @@ const selectedMonthName = computed(() => {
 
             <!-- جدول العلامات -->
             <div class="space-y-6">
-                <div v-for="month in groupedByMonth" :key="month.month_name"
-                    v-show="selectedMonth === 'all' || selectedMonth === month.month_name"
+                <div v-for="month in groupedByMonth" :key="month.month_number"
+                    v-show="selectedMonth === 'all' || selectedMonth === month.month_number"
                     class="bg-white rounded-2xl shadow-lg overflow-hidden">
 
                     <!-- رأس الشهر -->
@@ -354,7 +376,7 @@ const selectedMonthName = computed(() => {
                                     {{ month.marks.length }} مواد
                                 </el-tag>
                                 <el-tag size="large" type="info" effect="light">
-                                    المعدل: {{ getMonthAverage(month.month_name) }}%
+                                    المعدل: {{ getMonthAverage(month.month_number) }}%
                                 </el-tag>
                             </div>
                         </div>
@@ -363,17 +385,17 @@ const selectedMonthName = computed(() => {
                     <!-- جدول مواد الشهر -->
                     <div class="overflow-x-auto">
                         <el-table :data="month.marks" style="width: 100%" stripe>
-                            <el-table-column prop="subject.name" label="المادة" align="right">
+                            <el-table-column prop="assignment.subject.name" label="المادة" align="right">
                                 <template #default="{ row }">
                                     <div class="flex items-center gap-2">
-                                        <span class="font-medium text-gray-800">{{ row.subject?.name }}</span>
+                                        <span class="font-medium text-gray-800">{{ row.assignment?.subject?.name || 'مادة غير محددة' }}</span>
                                     </div>
                                 </template>
                             </el-table-column>
 
                             <el-table-column prop="written" label="تحريري" align="center">
                                 <template #default="{ row }">
-                                    <el-tag :type="row.written >= 40 ? 'success' : 'warning'" effect="light" round
+                                    <el-tag :type="parseFloat(row.written) >= 40 ? 'success' : 'warning'" effect="light" round
                                         class="grade-tag">
                                         <span class="text-lg text-black">{{ row.written }}</span>
                                     </el-tag>
@@ -382,7 +404,7 @@ const selectedMonthName = computed(() => {
 
                             <el-table-column prop="oral" label="شفوي" align="center">
                                 <template #default="{ row }">
-                                    <el-tag :type="row.oral >= 20 ? 'success' : 'warning'" effect="light" round
+                                    <el-tag :type="parseFloat(row.oral) >= 20 ? 'success' : 'warning'" effect="light" round
                                         class="grade-tag">
                                         <span class="text-lg text-black">{{ row.oral }}</span>
                                     </el-tag>
@@ -391,16 +413,16 @@ const selectedMonthName = computed(() => {
 
                             <el-table-column prop="homework" label="واجبات" align="center">
                                 <template #default="{ row }">
-                                    <el-tag :type="row.homework >= 20 ? 'success' : 'warning'" effect="light" round
+                                    <el-tag :type="parseFloat(row.homework) >= 20 ? 'success' : 'warning'" effect="light" round
                                         class="grade-tag">
                                         <span class="text-lg text-black">{{ row.homework }}</span>
                                     </el-tag>
                                 </template>
                             </el-table-column>
 
-                            <el-table-column prop="attendance" label="مواضبة" align="center">
+                            <el-table-column prop="attendance" label="مواظبة" align="center">
                                 <template #default="{ row }">
-                                    <el-tag :type="row.attendance >= 20 ? 'success' : 'warning'" effect="light" round
+                                    <el-tag :type="parseFloat(row.attendance) >= 20 ? 'success' : 'warning'" effect="light" round
                                         class="grade-tag">
                                         <span class="text-lg text-black">{{ row.attendance }}</span>
                                     </el-tag>
@@ -417,8 +439,8 @@ const selectedMonthName = computed(() => {
                                 <template #default="{ row }">
                                     <div class="flex items-center justify-center">
                                         <el-progress 
-                                            :percentage="Math.round((row.total / 100) * 100)"
-                                            :status="row.total >= 85 ? 'success' : row.total >= 70 ? 'warning' : 'exception'"
+                                            :percentage="Math.round((parseFloat(row.total) / 100) * 100)"
+                                            :status="parseFloat(row.total) >= 85 ? 'success' : parseFloat(row.total) >= 70 ? 'warning' : 'exception'"
                                             :stroke-width="10" 
                                             :width="60" 
                                             type="circle" 
@@ -436,9 +458,9 @@ const selectedMonthName = computed(() => {
                 </el-empty>
             </div>
 
-            <!-- ملخص الأداء - يتغير حسب الشهر المحدد -->
+            <!-- ملخص الأداء -->
             <div v-if="monthlyMarks.length" class="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-6">
-                <!-- أفضل المواد مع التقييم بالنجوم -->
+                <!-- أفضل المواد -->
                 <div class="bg-white rounded-2xl shadow-lg p-6">
                     <div class="flex items-center gap-2 mb-6">
                         <div class="bg-yellow-100 p-2 rounded-lg">
@@ -450,7 +472,7 @@ const selectedMonthName = computed(() => {
                         <h4 class="text-lg font-bold text-gray-800">
                             أفضل المواد
                             <span v-if="selectedMonth !== 'all'" class="text-sm font-normal text-gray-500 mr-2">
-                                ({{ selectedMonth }})
+                                ({{ selectedMonthName }})
                             </span>
                         </h4>
                     </div>
@@ -459,14 +481,14 @@ const selectedMonthName = computed(() => {
                         <div v-for="mark in topSubjects" :key="mark.id"
                             class="flex items-center justify-between p-3 hover:bg-gray-50 rounded-xl transition-colors">
                             <div class="flex items-center gap-3">
-                                <span class="text-gray-700 font-medium">{{ mark.subject?.name }}</span>
+                                <span class="text-gray-700 font-medium">{{ mark.subject_name }}</span>
                                 <el-tag size="small" type="success" effect="light" round>
-                                    {{ mark.month_name }}
+                                    {{ getMonthName(mark.month_number) }}
                                 </el-tag>
                             </div>
                             <div class="flex items-center gap-4">
                                 <span class="font-bold text-lg text-green-600">{{ mark.total }}</span>
-                                <el-rate :model-value="getRating(mark.total)" disabled show-score text-color="#ff9900"
+                                <el-rate :model-value="getRating(parseFloat(mark.total))" disabled show-score text-color="#ff9900"
                                     score-template="{value} نجوم" class="min-w-[180px]" />
                             </div>
                         </div>
@@ -490,7 +512,7 @@ const selectedMonthName = computed(() => {
                         <h4 class="text-lg font-bold text-gray-800">
                             توزيع الدرجات
                             <span v-if="selectedMonth !== 'all'" class="text-sm font-normal text-gray-500 mr-2">
-                                ({{ selectedMonth }})
+                                ({{ selectedMonthName }})
                             </span>
                         </h4>
                     </div>
@@ -525,7 +547,7 @@ const selectedMonthName = computed(() => {
                         </div>
                         <div>
                             <div class="flex justify-between mb-2">
-                                <span class="text-gray-700 font-medium">مواضبة</span>
+                                <span class="text-gray-700 font-medium">مواظبة</span>
                                 <span class="font-bold text-purple-600">{{ stats.attendance }}%</span>
                             </div>
                             <el-progress :percentage="stats.attendance"
@@ -541,7 +563,7 @@ const selectedMonthName = computed(() => {
                                 <p class="text-sm text-gray-600 mb-1">
                                     أعلى درجة
                                     <span v-if="selectedMonth !== 'all'" class="text-xs text-gray-500">
-                                        ({{ selectedMonth }})
+                                        ({{ selectedMonthName }})
                                     </span>
                                 </p>
                                 <p class="text-2xl font-bold text-green-600">
@@ -552,7 +574,7 @@ const selectedMonthName = computed(() => {
                                 <p class="text-sm text-gray-600 mb-1">
                                     أقل درجة
                                     <span v-if="selectedMonth !== 'all'" class="text-xs text-gray-500">
-                                        ({{ selectedMonth }})
+                                        ({{ selectedMonthName }})
                                     </span>
                                 </p>
                                 <p class="text-2xl font-bold text-red-600">

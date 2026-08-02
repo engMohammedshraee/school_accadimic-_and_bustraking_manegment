@@ -66,8 +66,9 @@ class SettingsController extends Controller
     public function update(updateSettingRequest $request, $id)
     {
         $school_info = School::findorfail($id);
+        $school_info = School::with('settings')->findorfail($id);
         $data_School = $request->except('logo_image');
-        if (!$request->hasfile('logo_image') ) {
+        if (!$request->hasfile('logo_image')) {
             $data_School['logo_image'] = $school_info['logo_image'];
         } else {
             $this->deleteFile($school_info['logo_image']);
@@ -75,18 +76,18 @@ class SettingsController extends Controller
             $data_School['logo_image'] = $new_image;
             // DD($new_image,$data_School['logo_image']);
         }
-            $school_info->update($data_School);
-            $school_info->settings()->firstOrCreate(
-    [
-        'school_id'      => $school_info->id, // شرط البحث
-        'accadimic_year' =>$request->current_session // شرط البحث
-    ],
-    [
-        // البيانات التي سيتم إدراجها في حال لم يجد السجل
-        'accadimic_year' => $request->current_session, // أو أي قيمة أخرى تريد تعيينها
-        // أضف أي حقول أخرى هنا
-    ]
-);
+        $school_info->update($data_School);
+        $school_info->settings()->firstOrCreate(
+            [
+                'school_id'      => $school_info->id, // شرط البحث
+                'accadimic_year' => $request->current_session // شرط البحث
+            ],
+            [
+                // البيانات التي سيتم إدراجها في حال لم يجد السجل
+                'accadimic_year' => $request->current_session, // أو أي قيمة أخرى تريد تعيينها
+                // أضف أي حقول أخرى هنا
+            ]
+        );
 
         return redirect()->route('dashboard')->with('success', 'تم تحديث معلومات المدرسة بنجاح');
     }

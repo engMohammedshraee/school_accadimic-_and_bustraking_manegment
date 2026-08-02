@@ -44,19 +44,11 @@ class SchoolRepository implements SchoolRepositoryInterface
         return $school->delete();
     }
 
-    public function getSchoolStats(int $schoolId): array
-    {
-        $school = $this->findById($schoolId);
-
-        return [
-            'students_count' => $school->students()->count(),
-            'teachers_count' => $school->teachers()->count(),
-            'buses_count' => $school->buses()->count(),
-            'grades_count' => $school->grades()->count(),
-            'guardians_count'=>$school->parents()->count()
-            // 'sections_sount' => $school->sections()->count()
-        ];
-    }
+   public function getSchoolStats(int $schoolId)
+{
+    return School::withCount(['students', 'teachers', 'buses', 'grades', 'parents'])
+        ->find($schoolId);
+}
 
     public function activateSchool(School $school): bool
     {

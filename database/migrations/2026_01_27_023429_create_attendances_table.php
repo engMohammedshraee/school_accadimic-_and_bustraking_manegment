@@ -13,11 +13,11 @@ return new class extends Migration
     {
         Schema::create('attendances', function (Blueprint $table) {
              $table->id();
-            $table->foreignId('student_id')->constrained('students')->cascadeOnDelete();
-            $table->foreignId('stage_id')->constrained('stages')->cascadeOnDelete();
-            $table->foreignId('grade_id')->constrained('grades')->cascadeOnDelete();
-            $table->foreignId('section_id')->constrained('sections')->cascadeOnDelete();
-            $table->foreignId('teacher_id')->constrained('teachers')->cascadeOnDelete();
+            $table->foreignId('student_id')->constrained('students')->nullOnDelete();
+            $table->foreignId('stage_id')->constrained('stages')->nullOnDelete();
+            $table->foreignId('grade_id')->constrained('grades')->nullOnDelete();
+            $table->foreignId('section_id')->constrained('sections')->nullOnDelete();
+            $table->foreignId('teacher_id')->nullable()->constrained('teachers')->nullOnDelete();
             $table->date('attendence_date');
             $table->boolean('attendence_status');
             $table->timestamps();

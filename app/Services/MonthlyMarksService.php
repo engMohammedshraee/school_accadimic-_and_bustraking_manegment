@@ -1,23 +1,18 @@
 <?php
-
 namespace App\Services;
-
 use App\Repositories\Contracts\MonthlyMarksinterface;
 use Inertia\Inertia;
-
 class MonthlyMarksService
 {
 
     public function __construct(
         protected MonthlyMarksinterface $monthlymarks
     ) {}
-    public function getallmontlymarks()
+    public function getallmontlymarks( array $filter)
     {
-        $data = $this->monthlymarks->index();
-        return Inertia::render('MonthlyMarks/index', [
-            'stages' => $data['stages'],
-            'schoolmonthlymarks' => $data['schoolmontlymarks']
-        ]);
+        $data = $this->monthlymarks->index($filter);
+        return response()->json($data);
+      
     }
     public function studentmonthlymarks($request,$id)
     {
@@ -27,10 +22,9 @@ class MonthlyMarksService
 
         ]);
     }
-    public function teachermarksinpts($id)
+    public function teachermarksinpts(int $id)
     {
         $data = $this->monthlymarks->show($id);
-// dd($data['subject']);
         return Inertia::render('MonthlyMarks/create1', [
             'subject' => [
                 'id'         => $data['subject']->subject->id,
@@ -50,11 +44,12 @@ class MonthlyMarksService
     {
         // dd($request);
         $message = $this->monthlymarks->store($request);
+        // dd($message);
         if ($message['success']) {
             $request->session()->flash('flash.banner', 'تم إنشاء  الدرجات بنجاح');
             $request->session()->flash('flash.bannerStyle', 'success'); // أو 'danger' في حالة الخطأ
 
-            return redirect()->route('monthlymarks.index');
+            return redirect()->route('controll.index');
         } else {
             $request->session()->flash('flash.banner', $message['message']);
             $request->session()->flash('flash.bannerStyle', 'danger'); // أو 'danger' في حالة الخطأ

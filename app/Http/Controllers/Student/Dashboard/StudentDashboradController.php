@@ -29,7 +29,7 @@ class StudentDashboradController extends Controller
             'student'=>$student
         ]);
     }
-    public function showmonthlydegrees($student_id){
+    public function showmonthlydegrees(int $student_id){
         return $this->student->getStudentMonthlyDegrees($student_id);
     }
 }

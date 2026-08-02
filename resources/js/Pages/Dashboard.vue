@@ -10,7 +10,7 @@ const props = defineProps({
   // students: Object,
   // parents: Object,
   // buses: Object,
-  usersdata: Object
+  school: Object
 });
 
 
@@ -50,7 +50,7 @@ const value = ref(new Date())
             <div class="relative z-10 flex items-center justify-between">
               <div>
                 <h3 class="text-3xl font-bold text-white mb-2">
-                  {{ props.usersdata.students_count || 0 }}
+                  {{ props.school.students_count || 0 }}
                 </h3>
                 <p class="text-blue-100 text-2xl font-semibold uppercase">
                   عدد الطلاب
@@ -77,7 +77,7 @@ const value = ref(new Date())
             <div class="relative z-10 flex items-center justify-between">
               <div>
                 <h3 class="text-3xl font-bold text-white mb-2">
-                  {{ props.usersdata.teachers_count || 0 }}
+                  {{ props.school.teachers_count || 0 }}
                 </h3>
                 <p class="text-red-100 text-2xl font-semibold uppercase">
                   عدد المدرسين
@@ -106,7 +106,7 @@ const value = ref(new Date())
                 </el-icon>
               </div>
               <div class="text-right">
-                <h3 class="text-3xl font-bold text-white mb-2">{{ props.usersdata.guardians_count || 5 }}</h3>
+                <h3 class="text-3xl font-bold text-white mb-2">{{ props.school.parents_count || 5 }}</h3>
                 <p class="text-indigo-100 text-2xl font-semibold uppercase">
                   عدد أولياء الأمور
                 </p>
@@ -132,7 +132,7 @@ const value = ref(new Date())
               </div>
               <div class="text-right">
                 <h3 class="text-3xl font-bold text-white mb-2">
-                  {{ props.usersdata.buses_count || 0 }}
+                  {{ props.school.buses_count || 0 }}
                 </h3>
                 <p class="text-green-100 text-2xl font-semibold uppercase">
                   عدد الباصات
@@ -158,7 +158,7 @@ const value = ref(new Date())
                 </el-icon>
               </div>
               <div class="text-right">
-                <h3 class="text-3xl font-bold text-white mb-2">{{ props.usersdata.grades_count || 0 }}</h3>
+                <h3 class="text-3xl font-bold text-white mb-2">{{ props.school.grades_count || 0 }}</h3>
                 <p class="text-indigo-100 text-2xl font-semibold uppercase">
                   عدد الصفوف
                 </p>
@@ -203,7 +203,7 @@ const value = ref(new Date())
               <div class="relative z-10 flex items-center justify-between">
                 <div>
                   <h3 class="text-3xl font-bold text-white mb-2">
-                    {{ props.usersdata.students_count || 0 }}
+                    {{ props.school.students_count || 0 }}
                   </h3>
                   <p class="text-blue-100 text-2xl font-semibold uppercase">
                     عدد الطلاب

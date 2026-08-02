@@ -7,6 +7,8 @@ use App\Models\Subject;
 use App\Models\Grade;
 use App\Models\Section;
 use App\Models\Teacher;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
 class SubjectAssignment extends Model
 {
     //
@@ -37,5 +39,19 @@ class SubjectAssignment extends Model
     public function teacher()
     {
         return $this->belongsTo(Teacher::class);
+    }
+    public function monthlyGrades(): HasMany
+    {
+        return $this->hasMany(MonthlyGrade::class);
+    }
+
+    public function finalExams(): HasMany
+    {
+        return $this->hasMany(FinalExam::class);
+    }
+
+    public function termResults(): HasMany
+    {
+        return $this->hasMany(TermResult::class);
     }
 }

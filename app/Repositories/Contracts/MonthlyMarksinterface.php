@@ -1,9 +1,9 @@
 <?php 
 namespace App\Repositories\Contracts;
 interface MonthlyMarksinterface{
-     public function index();
+     public function index(array $filter);
 
-    public function show($id);
+    public function show(int $id);
 
     public function store($request);
     public function studentmonthlymarks($request,$id);

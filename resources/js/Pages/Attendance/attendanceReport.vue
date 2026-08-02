@@ -1,530 +1,636 @@
+<template>
+    <Head title="تقرير الحضور" />
+
+    <DashboardLayouts>
+        <div dir="rtl" class="min-h-screen bg-gradient-to-br from-slate-50 via-white to-slate-100 py-6 px-4 sm:px-6 lg:px-8">
+            
+            <!-- Header Section -->
+            <div class="mb-8">
+                <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+                    <!-- Breadcrumb -->
+                    <div class="flex items-center gap-2 text-sm text-gray-500">
+                        <span class="font-mono">الرئيسية</span>
+                        <ChevronLeftIcon class="w-4 h-4" />
+                        <span class="font-mono">التقارير</span>
+                        <ChevronLeftIcon class="w-4 h-4" />
+                        <span class="text-indigo-600 font-semibold">تقرير الحضور</span>
+                    </div>
+
+                    <!-- Quick Actions -->
+                    <div class="flex items-center gap-3">
+                        <button @click="exportPDF" class="flex items-center gap-2 px-4 py-2 bg-white border border-gray-200 rounded-xl hover:bg-gray-50 transition-all duration-200 shadow-sm">
+                            <DocumentArrowDownIcon class="w-4 h-4 text-red-600" />
+                            <span class="text-sm font-medium text-gray-700">تصدير PDF</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Title Card -->
+                <div class="mt-6 bg-gradient-to-r from-indigo-600 to-purple-600 rounded-2xl shadow-xl p-6 text-white relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full -translate-y-16 translate-x-16"></div>
+                    <div class="absolute bottom-0 left-0 w-24 h-24 bg-white/10 rounded-full translate-y-12 -translate-x-12"></div>
+                    <div class="relative z-10">
+                        <div class="flex items-center gap-3 mb-2">
+                            <div class="p-2 bg-white/20 rounded-xl backdrop-blur-sm">
+                                <CalendarDaysIcon class="w-5 h-5" />
+                            </div>
+                            <span class="text-indigo-100 text-sm font-mono">تقرير الحضور والغياب</span>
+                        </div>
+                        <h1 class="text-3xl font-bold mb-2">تقرير الحضور</h1>
+                        <p class="text-indigo-100 text-sm max-w-lg">تحليل شامل لنسب الحضور والغياب للطلاب</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filters Card -->
+            <div class="bg-white rounded-2xl shadow-xl mb-8 border border-gray-100 overflow-hidden">
+                <div class="bg-gray-50/80 px-6 py-3 border-b border-gray-100">
+                    <div class="flex items-center gap-2 text-gray-700">
+                        <FunnelIcon class="w-4 h-4" />
+                        <span class="font-medium">فلتر التقرير</span>
+                        <span class="text-xs text-gray-400 bg-gray-100 px-2 py-0.5 rounded-full">اختر الطالب والفترة الزمنية</span>
+                    </div>
+                </div>
+
+                <div class="p-6">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                        <!-- Student Filter -->
+                        <div>
+                            <label class="block mb-1.5 text-sm font-semibold text-gray-700">
+                                <span class="flex items-center gap-1">
+                                    <UserIcon class="w-4 h-4 text-indigo-500" />
+                                    الطالب
+                                </span>
+                            </label>
+                            <el-select
+                                v-model="filterForm.student_id"
+                                filterable
+                                placeholder="اختر الطالب"
+                                class="w-full"
+                                popper-class="modern-select-dropdown"
+                            >
+                                <el-option value="0" label="جميع الطلاب" />
+                                <el-option
+                                    v-for="student in props.students"
+                                    :key="student.id"
+                                    :value="student.id"
+                                    :label="student.user.name"
+                                />
+                            </el-select>
+                        </div>
+
+                        <!-- Date From -->
+                        <div>
+                            <label class="block mb-1.5 text-sm font-semibold text-gray-700">
+                                <span class="flex items-center gap-1">
+                                    <CalendarIcon class="w-4 h-4 text-indigo-500" />
+                                    من تاريخ
+                                </span>
+                            </label>
+                            <el-date-picker
+                                v-model="filterForm.date_from"
+                                type="date"
+                                placeholder="اختر تاريخ البداية"
+                                format="YYYY/MM/DD"
+                                value-format="YYYY-MM-DD"
+                                class="w-full"
+                            />
+                        </div>
+
+                        <!-- Date To -->
+                        <div>
+                            <label class="block mb-1.5 text-sm font-semibold text-gray-700">
+                                <span class="flex items-center gap-1">
+                                    <CalendarIcon class="w-4 h-4 text-indigo-500" />
+                                    إلى تاريخ
+                                </span>
+                            </label>
+                            <el-date-picker
+                                v-model="filterForm.date_to"
+                                type="date"
+                                placeholder="اختر تاريخ النهاية"
+                                format="YYYY/MM/DD"
+                                value-format="YYYY-MM-DD"
+                                class="w-full"
+                            />
+                        </div>
+                    </div>
+
+                    <div class="mt-6 flex justify-end">
+                        <button
+                            @click="generateReport"
+                            :disabled="loading"
+                            class="px-8 py-2.5 rounded-xl font-semibold transition-all duration-200 flex items-center gap-2 shadow-md bg-gradient-to-r from-indigo-500 to-purple-600 text-white hover:shadow-lg transform hover:scale-[1.02] disabled:opacity-50 disabled:hover:scale-100"
+                        >
+                            <MagnifyingGlassIcon v-if="!loading" class="w-4 h-4" />
+                            <ArrowPathIcon v-else class="w-4 h-4 animate-spin" />
+                            {{ loading ? 'جاري التحميل...' : 'عرض التقرير' }}
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Report Content -->
+            <div v-if="showReport" id="reportArea">
+                <!-- Summary Cards -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-8">
+                    <div class="bg-white rounded-2xl shadow-lg p-5 border border-gray-100 hover:shadow-xl transition-all duration-300">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-gray-500 text-sm mb-1">الطلاب</p>
+                                <p class="text-2xl font-bold text-gray-800">{{ reports.length }}</p>
+                            </div>
+                            <div class="w-12 h-12 bg-indigo-100 rounded-xl flex items-center justify-center">
+                                <UsersIcon class="w-6 h-6 text-indigo-600" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-2xl shadow-lg p-5 border border-gray-100 hover:shadow-xl transition-all duration-300">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-gray-500 text-sm mb-1">إجمالي أيام الحضور</p>
+                                <p class="text-2xl font-bold text-green-600">{{ totalPresent }}</p>
+                            </div>
+                            <div class="w-12 h-12 bg-green-100 rounded-xl flex items-center justify-center">
+                                <CheckCircleIcon class="w-6 h-6 text-green-600" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-2xl shadow-lg p-5 border border-gray-100 hover:shadow-xl transition-all duration-300">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-gray-500 text-sm mb-1">إجمالي أيام الغياب</p>
+                                <p class="text-2xl font-bold text-red-600">{{ totalAbsent }}</p>
+                            </div>
+                            <div class="w-12 h-12 bg-red-100 rounded-xl flex items-center justify-center">
+                                <XCircleIcon class="w-6 h-6 text-red-600" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-2xl shadow-lg p-5 border border-gray-100 hover:shadow-xl transition-all duration-300">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-gray-500 text-sm mb-1">نسبة الحضور الإجمالية</p>
+                                <p class="text-2xl font-bold text-purple-600">{{ overallAttendanceRate }}%</p>
+                            </div>
+                            <div class="w-12 h-12 bg-purple-100 rounded-xl flex items-center justify-center">
+                                <ChartBarIcon class="w-6 h-6 text-purple-600" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Chart Section -->
+                <div class="bg-white rounded-2xl shadow-xl mb-8 p-6 border border-gray-100">
+                    <div class="flex items-center justify-between mb-6">
+                        <div>
+                            <h3 class="text-lg font-bold text-gray-800 flex items-center gap-2">
+                                <ChartBarIcon class="w-5 h-5 text-indigo-500" />
+                                نسب الحضور للطلاب
+                            </h3>
+                            <p class="text-sm text-gray-500 mt-1">نسبة حضور كل طالب خلال الفترة المحددة</p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <div class="flex items-center gap-1">
+                                <div class="w-3 h-3 rounded-full bg-blue-500"></div>
+                                <span class="text-xs text-gray-600">نسبة الحضور</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="relative" style="height: 400px;">
+                        <canvas ref="chartRef"></canvas>
+                    </div>
+                </div>
+
+                <!-- Table Section -->
+                <div class="bg-white rounded-2xl shadow-xl overflow-hidden border border-gray-100">
+                    <div class="bg-gradient-to-r from-gray-50 to-white border-b border-gray-200 px-6 py-4">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                            <div>
+                                <h3 class="text-lg font-bold text-gray-800 flex items-center gap-2">
+                                    <TableCellsIcon class="w-5 h-5 text-indigo-500" />
+                                    تفاصيل الحضور والغياب
+                                </h3>
+                                <p class="text-sm text-gray-500 mt-1">
+                                    عرض تفصيلي لسجلات الحضور لكل طالب
+                                </p>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <div class="flex items-center gap-2">
+                                    <div class="w-3 h-3 rounded-full bg-green-500"></div>
+                                    <span class="text-sm text-gray-600">حاضر</span>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <div class="w-3 h-3 rounded-full bg-red-500"></div>
+                                    <span class="text-sm text-gray-600">غائب</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full">
+                            <thead>
+                                <tr class="bg-gray-50 border-b border-gray-200">
+                                    <th class="py-4 px-5 text-right font-bold text-gray-700">#</th>
+                                    <th class="py-4 px-5 text-right font-bold text-gray-700">الطالب</th>
+                                    <th class="py-4 px-5 text-center font-bold text-gray-700">
+                                        <div class="flex items-center justify-center gap-2">
+                                            <CheckCircleIcon class="w-4 h-4 text-green-500" />
+                                            حاضر
+                                        </div>
+                                    </th>
+                                    <th class="py-4 px-5 text-center font-bold text-gray-700">
+                                        <div class="flex items-center justify-center gap-2">
+                                            <XCircleIcon class="w-4 h-4 text-red-500" />
+                                            غائب
+                                        </div>
+                                    </th>
+                                    <th class="py-4 px-5 text-center font-bold text-gray-700">
+                                        <div class="flex items-center justify-center gap-2">
+                                            <ChartBarIcon class="w-4 h-4 text-purple-500" />
+                                            نسبة الحضور
+                                        </div>
+                                    </th>
+                                    <th class="py-4 px-5 text-center font-bold text-gray-700">التقييم</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr
+                                    v-for="(report, index) in reports"
+                                    :key="report.id"
+                                    class="border-b border-gray-100 hover:bg-indigo-50/30 transition-all duration-150"
+                                >
+                                    <td class="py-4 px-5 text-gray-500">{{ index + 1 }}</td>
+                                    <td class="py-4 px-5">
+                                        <div class="flex items-center gap-3">
+                                            <div class="w-8 h-8 rounded-full bg-gradient-to-r from-indigo-100 to-purple-100 flex items-center justify-center text-indigo-600 font-bold text-sm">
+                                                {{ report.name.charAt(0).toUpperCase() }}
+                                            </div>
+                                            <div class="font-semibold text-gray-800">{{ report.name }}</div>
+                                        </div>
+                                    </td>
+                                    <td class="py-4 px-5 text-center">
+                                        <span class="px-3 py-1 rounded-full text-sm font-semibold bg-green-100 text-green-700">
+                                            {{ report.present }}
+                                        </span>
+                                    </td>
+                                    <td class="py-4 px-5 text-center">
+                                        <span class="px-3 py-1 rounded-full text-sm font-semibold bg-red-100 text-red-700">
+                                            {{ report.absent }}
+                                        </span>
+                                    </td>
+                                    <td class="py-4 px-5 text-center">
+                                        <div class="flex items-center gap-2 justify-center">
+                                            <div class="w-24 bg-gray-200 rounded-full h-2">
+                                                <div 
+                                                    class="h-2 rounded-full transition-all duration-500"
+                                                    :class="getProgressBarColor(report.rate)"
+                                                    :style="{ width: `${report.rate}%` }"
+                                                ></div>
+                                            </div>
+                                            <span class="font-bold" :class="getRateColor(report.rate)">{{ report.rate }}%</span>
+                                        </div>
+                                    </td>
+                                    <td class="py-4 px-5 text-center">
+                                        <span :class="getRatingBadgeClass(report.rate)">
+                                            {{ getRatingText(report.rate) }}
+                                        </span>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Table Footer -->
+                    <div class="bg-gray-50 border-t border-gray-200 px-6 py-4">
+                        <div class="flex items-center justify-between flex-wrap gap-4">
+                            <div class="text-sm text-gray-600">
+                                إجمالي الطلاب المعروضين: <span class="font-bold text-gray-800">{{ reports.length }}</span>
+                            </div>
+                            <div class="text-sm text-gray-600">
+ آخر تحديث: <span class="font-mono">{{ new Date().toLocaleString('ar-EG') }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Empty State -->
+            <div v-else-if="!loading" class="bg-white rounded-2xl shadow-xl p-12 text-center border border-gray-100">
+                <div class="max-w-md mx-auto">
+                    <div class="w-28 h-28 mx-auto mb-6 rounded-full bg-gradient-to-br from-indigo-100 to-indigo-200 flex items-center justify-center shadow-inner">
+                        <ChartBarIcon class="w-12 h-12 text-indigo-400" />
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-800 mb-2">لا توجد بيانات للعرض</h3>
+                    <p class="text-gray-500 mb-6 leading-relaxed">
+                        يرجى اختيار الطالب والفترة الزمنية<br>
+                        ثم الضغط على زر "عرض التقرير" لعرض إحصائيات الحضور
+                    </p>
+                </div>
+            </div>
+
+            <!-- Loading State -->
+            <div v-if="loading" class="bg-white rounded-2xl shadow-xl p-12 text-center">
+                <div class="flex flex-col items-center justify-center">
+                    <div class="animate-spin rounded-full h-16 w-16 border-b-2 border-indigo-600 mb-4"></div>
+                    <p class="text-gray-600">جاري تحميل بيانات التقرير...</p>
+                </div>
+            </div>
+
+        </div>
+    </DashboardLayouts>
+</template>
+
 <script setup>
-import DashboardLayouts from '@/Layouts/DashboardLayouts.vue';
-import { ref, computed, onMounted } from 'vue';
-import { useForm, router, Head } from '@inertiajs/vue3';
+import DashboardLayouts from "@/Layouts/DashboardLayouts.vue";
+import { ref, computed, watch, nextTick, onUnmounted } from "vue";
+import { useForm, Head } from "@inertiajs/vue3";
+import axios from "axios";
+import { Chart, registerables } from "chart.js";
+import jsPDF from "jspdf";
+import html2canvas from "html2canvas";
+
+Chart.register(...registerables);
 
 const props = defineProps({
-    students: Object, // قائمة الطلاب لعرضها في السليكت
-    Studentswithattendance: [Object, Array], // بيانات الحضور بعد البحث
+    students: Array,
     section_id: Number,
-    errors: Object
 });
-console.log(props.section_id);
 
+// ===================== STATE =====================
+const Studentswithattendance = ref([]);
+const showReport = ref(false);
+const loading = ref(false);
+const chartRef = ref(null);
+let chartInstance = null;
 
-
-// نموذج الفلترة
+// ===================== FORM =====================
 const filterForm = useForm({
-    student_id: '0', //او اذا اخترت طالب محدد تتغيرا لقيمة حسب رقم الاي دي للطالب 0 يعني جميع الطلاب
-    section_id:props.section_id,
-    date_from: new Date().toISOString().split('T')[0],
-    date_to: new Date().toISOString().split('T')[0]
+    student_id: "0",
+    section_id: props.section_id,
+    date_from: new Date().toISOString().split("T")[0],
+    date_to: new Date().toISOString().split("T")[0],
 });
 
-// تهيئة الفلاتر
-onMounted(() => {
-    if (props.Studentswithattendance) {
+// ===================== API CALL =====================
+const generateReport = async () => {
+    console.log(filterForm);
+    loading.value = true;
+    Studentswithattendance.value = [];
+    showReport.value = false;
+
+    try {
+        const response = await axios.get(route("attendance.search"), {
+            params: filterForm,
+        });
+
+        Studentswithattendance.value = response.data;
         showReport.value = true;
+
+        await nextTick();
+        renderChart();
+
+    } catch (e) {
+        console.error(e);
+    } finally {
+        loading.value = false;
     }
-});
+};
 
-// قائمة الطلاب للاختيار - مرتبة أبجدياً
-const studentOptions = computed(() => {
-    if (!props.students) return [];
-    
-    return [
-        { id: 0, name: 'جميع الطلاب',full_info: 'جميع الطلاب' },
-        ...props.students
-            .sort((a, b) => {
-                const nameA = a.user?.name || '';
-                const nameB = b.user?.name || '';
-                return nameA.localeCompare(nameB, 'ar');
-            })
-            .map(student => ({
-                id: student.id,
-                name: student.user?.name || 'غير محدد',
-                student_number: student.student_number || '---',
-                full_info: `${student.user?.name || 'غير محدد'} `
-            }))
-    ];
-});
+// ===================== REPORT LOGIC =====================
+const reports = computed(() => {
+    return Studentswithattendance.value.map((student) => {
+        const attendance = student.attendance || [];
 
-// حساب تقارير الحضور
-const attendanceReports = computed(() => {
-    if (!props.Studentswithattendance) return [];
-    
-    // إذا كان الطالب محدد (وليس جميع الطلاب)
-    if (!Array.isArray(props.Studentswithattendance)) {
-        const student = props.Studentswithattendance;
-        const attendanceRecords = student.attendance || [];
-        
-        const totalDays = attendanceRecords.length;
-        const presentDays = attendanceRecords.filter(a => a.attendence_status == 1).length;
-        const absentDays = attendanceRecords.filter(a => a.attendence_status == 0).length;
-        const attendanceRate = totalDays > 0 ? ((presentDays / totalDays) * 100).toFixed(1) : 0;
+        const present = attendance.filter(a => a.attendence_status == 1).length;
+        const absent = attendance.filter(a => a.attendence_status == 0).length;
 
-        return [{
-            id: student.id,
-            name: student.user?.name || 'غير محدد',
-            student_number: student.student_number || '---',
-            total_days: totalDays,
-            present_days: presentDays,
-            absent_days: absentDays,
-            attendance_rate: attendanceRate,
-            attendance_records: attendanceRecords
-        }];
-    }
-    
-    // إذا كان جميع الطلاب
-    return props.Studentswithattendance.map(student => {
-        const attendanceRecords = student.attendance || [];
-        
-        const totalDays = attendanceRecords.length;
-        const presentDays = attendanceRecords.filter(a => a.attendence_status == 1).length;
-        const absentDays = attendanceRecords.filter(a => a.attendence_status == 0).length;
-        const attendanceRate = totalDays > 0 ? ((presentDays / totalDays) * 100).toFixed(1) : 0;
+        const rate = attendance.length
+            ? ((present / attendance.length) * 100).toFixed(1)
+            : 0;
 
         return {
             id: student.id,
-            name: student.user?.name || 'غير محدد',
-            // student_number: student.student_number || '---',
-            total_days: totalDays,
-            present_days: presentDays,
-            absent_days: absentDays,
-            attendance_rate: attendanceRate,
-            attendance_records: attendanceRecords
+            name: student.user?.name || "غير محدد",
+            present,
+            absent,
+            rate: parseFloat(rate),
         };
     });
 });
 
-// تقرير الطالب المحدد (للعرض الفردي)
-const selectedStudentReport = computed(() => {
-    if (filterForm.student_id != '0' && attendanceReports.value.length > 0) {
-        return attendanceReports.value[0];
-    }
-    return null;
+const totalPresent = computed(() => {
+    return reports.value.reduce((sum, r) => sum + r.present, 0);
 });
 
-// إحصائيات عامة
-const generalStats = computed(() => {
-    const reports = attendanceReports.value;
-    
-    return {
-        total_students: reports.length,
-        total_attendance_days: reports.reduce((sum, s) => sum + s.total_days, 0),
-        total_present: reports.reduce((sum, s) => sum + s.present_days, 0),
-        total_absent: reports.reduce((sum, s) => sum + s.absent_days, 0),
-        average_attendance: reports.length > 0 
-            ? (reports.reduce((sum, s) => sum + parseFloat(s.attendance_rate), 0) / reports.length).toFixed(1) 
-            : 0
-    };
+const totalAbsent = computed(() => {
+    return reports.value.reduce((sum, r) => sum + r.absent, 0);
 });
-// دالة لتحديث section_id عند اختيار طالب
-const updateSectionId = () => {
-    if (filterForm.student_id !== '0') {
-        // البحث عن الطالب المختار وتحديث section_id
-        const selectedStudent = props.students.find(
-            student => student.id === parseInt(filterForm.student_id)
-        );
-        if (selectedStudent) {
-            filterForm.section_id = selectedStudent.section_id;
-        }
-    } else {
-        // إذا تم اختيار "جميع الطلاب"، نعيد section_id للقيمة الأصلية
-        filterForm.section_id = props.section_id;
-    }
-}
-// تنفيذ البحث وإرسال الـ request
-const generateReport = () => {
-    router.get(route('attendance.search'), {
-        student_id: filterForm.student_id,
-        section_id: filterForm.section_id,
-        date_from: filterForm.date_from,
-        date_to: filterForm.date_to
-    }, {
-        preserveState: true,
-        preserveScroll: true,
-        onSuccess: () => {
-            showReport.value = true;
-        }
+
+const overallAttendanceRate = computed(() => {
+    const totalDays = totalPresent.value + totalAbsent.value;
+    if (totalDays === 0) return "0";
+    return ((totalPresent.value / totalDays) * 100).toFixed(1);
+});
+
+// ===================== HELPER FUNCTIONS =====================
+const getProgressBarColor = (rate) => {
+    if (rate >= 90) return "bg-green-500";
+    if (rate >= 75) return "bg-blue-500";
+    if (rate >= 60) return "bg-yellow-500";
+    return "bg-red-500";
+};
+
+const getRateColor = (rate) => {
+    if (rate >= 90) return "text-green-600";
+    if (rate >= 75) return "text-blue-600";
+    if (rate >= 60) return "text-yellow-600";
+    return "text-red-600";
+};
+
+const getRatingBadgeClass = (rate) => {
+    if (rate >= 90) return "px-3 py-1 rounded-full text-xs font-semibold bg-green-100 text-green-700";
+    if (rate >= 75) return "px-3 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-700";
+    if (rate >= 60) return "px-3 py-1 rounded-full text-xs font-semibold bg-yellow-100 text-yellow-700";
+    return "px-3 py-1 rounded-full text-xs font-semibold bg-red-100 text-red-700";
+};
+
+const getRatingText = (rate) => {
+    if (rate >= 90) return "ممتاز";
+    if (rate >= 75) return "جيد جداً";
+    if (rate >= 60) return "جيد";
+    if (rate >= 50) return "مقبول";
+    return "ضعيف";
+};
+
+// ===================== CHART =====================
+const renderChart = () => {
+    if (!reports.value.length) return;
+
+    const labels = reports.value.map(s => s.name);
+    const data = reports.value.map(s => s.rate);
+
+    if (chartInstance) chartInstance.destroy();
+
+    const ctx = chartRef.value?.getContext("2d");
+    if (!ctx) return;
+
+    chartInstance = new Chart(ctx, {
+        type: "bar",
+        data: {
+            labels,
+            datasets: [{
+                label: "نسبة الحضور (%)",
+                data,
+                backgroundColor: "rgba(99, 102, 241, 0.7)",
+                borderColor: "rgba(99, 102, 241, 1)",
+                borderWidth: 2,
+                borderRadius: 8,
+                barPercentage: 0.7,
+                categoryPercentage: 0.8,
+            }],
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'top',
+                    rtl: true,
+                    labels: {
+                        font: { family: 'Tahoma', size: 12 },
+                        usePointStyle: true,
+                        boxWidth: 10,
+                    }
+                },
+                tooltip: {
+                    callbacks: {
+                        label: (context) => `${context.raw}%`,
+                    },
+                    backgroundColor: 'rgba(0,0,0,0.8)',
+                    titleFont: { family: 'Tahoma', size: 12 },
+                    bodyFont: { family: 'Tahoma', size: 11 },
+                },
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    max: 100,
+                    grid: { color: 'rgba(0,0,0,0.05)' },
+                    title: {
+                        display: true,
+                        text: 'النسبة المئوية (%)',
+                        font: { family: 'Tahoma', size: 12 },
+                    }
+                },
+                x: {
+                    ticks: {
+                        font: { family: 'Tahoma', size: 11 },
+                    },
+                    grid: { display: false },
+                },
+            },
+        },
     });
 };
 
-// تصدير التقرير
-const exportReport = () => {
-    const csv = convertToCSV(attendanceReports.value);
-    downloadCSV(csv, `attendance_report_${filterForm.date_from}_to_${filterForm.date_to}.csv`);
-};
+watch(reports, () => {
+    nextTick(() => renderChart());
+});
 
-// تحويل إلى CSV
-const convertToCSV = (data) => {
-    const headers = ['اسم الطالب', 'رقم الطالب', 'أيام الحضور', 'أيام الغياب', 'نسبة الحضور'];
-    const rows = data.map(item => [
-        item.name,
-        item.student_number,
-        item.present_days,
-        item.absent_days,
-        `${item.attendance_rate}%`
-    ]);
+// ===================== PDF EXPORT =====================
+const exportPDF = async () => {
+    const element = document.getElementById("reportArea");
+    if (!element) return;
+
+    const originalTitle = document.title;
+    document.title = "تقرير الحضور";
+
+    const canvas = await html2canvas(element, {
+        scale: 2,
+        backgroundColor: '#ffffff',
+        logging: false,
+    });
     
-    return [headers, ...rows].map(row => row.join(',')).join('\n');
+    const imgData = canvas.toDataURL("image/png");
+    const pdf = new jsPDF("p", "mm", "a4");
+    
+    const pageWidth = pdf.internal.pageSize.getWidth();
+    const pageHeight = pdf.internal.pageSize.getHeight();
+    const imgWidth = pageWidth - 20;
+    const imgHeight = (canvas.height * imgWidth) / canvas.width;
+    
+    let position = 10;
+    
+    pdf.addImage(imgData, "PNG", 10, position, imgWidth, imgHeight);
+    
+    if (imgHeight + position > pageHeight) {
+        // Add new page if needed
+        const remainingHeight = imgHeight + position - pageHeight;
+        pdf.addPage();
+        pdf.addImage(imgData, "PNG", 10, -pageHeight + position + 10, imgWidth, imgHeight);
+    }
+    
+    pdf.save(`attendance-report-${new Date().toISOString().split("T")[0]}.pdf`);
+    document.title = originalTitle;
 };
 
-const downloadCSV = (csv, filename) => {
-    const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
-    const link = document.createElement('a');
-    const url = URL.createObjectURL(blob);
-    link.setAttribute('href', url);
-    link.setAttribute('download', filename);
-    link.style.visibility = 'hidden';
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-};
-
-// حالة عرض التقرير
-const showReport = ref(false);
-
-// تنسيق التاريخ
-const formatDate = (dateString) => {
-    if (!dateString) return '-';
-    const options = { year: 'numeric', month: 'numeric', day: 'numeric' };
-    return new Date(dateString).toLocaleDateString('ar-EG', options);
-};
-
-// رسائل الأخطاء
-const hasErrors = computed(() => {
-    return props.errors && Object.keys(props.errors).length > 0;
+// ===================== CLEANUP =====================
+onUnmounted(() => {
+    if (chartInstance) chartInstance.destroy();
 });
 </script>
 
-<template>
-    <Head title="عرض تقارير الحضور والغياب"/>
-    <DashboardLayouts>
-        <div class="p-6 bg-gray-100 min-h-screen" dir="rtl">
-            <!-- رأس الصفحة -->
-            <div class="mb-6">
-                <div class="flex items-center justify-between">
-                    <div>
-                        <h1 class="text-2xl font-bold text-gray-800">📊 تقارير الحضور والغياب</h1>
-                        <p class="text-gray-600 mt-1">عرض وتحليل إحصائيات حضور الطلاب</p>
-                    </div>
-                    <button 
-                        @click="router.visit(route('sections.index'))"
-                        class="px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition duration-200 flex items-center gap-2"
-                    >
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-                        </svg>
-                        عودة
-                    </button>
-                </div>
-            </div>
+<style scoped>
+/* Custom Scrollbar */
+.overflow-x-auto::-webkit-scrollbar {
+    height: 8px;
+}
 
-            <!-- نموذج البحث -->
-            <div class="bg-white rounded-xl shadow-md p-6 mb-6">
-                <h2 class="text-lg font-semibold text-gray-800 mb-4">🔍 فلترة التقرير</h2>
-                
-                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-                    <!-- اختيار الطالب -->
-                    <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-1">
-                            الطالب
-                        </label>
-                        <select 
-                            v-model="filterForm.student_id"
-                            class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                        >
-                        <option value="0">جميع الطلاب</option>
-                            <option 
-                                v-for="student in props.students" 
-                                :key="student.id" 
-                                :value="student.id"
-                            >
-                                {{ student.user.name }}
-                            </option>
-                        </select>
-                        <div class="mt-1 text-xs text-gray-500">
-                            إجمالي الطلاب: {{ props.students.length || 0 }}
-                        </div>
-                    </div>
+.overflow-x-auto::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 10px;
+}
 
-                    <!-- تاريخ من -->
-                    <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-1">
-                            من تاريخ
-                        </label>
-                        <input 
-                            type="date" 
-                            v-model="filterForm.date_from"
-                            class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                            :class="{ 'border-red-500': errors?.date_from }"
-                        />
-                        <div v-if="errors?.date_from" class="mt-1 text-xs text-red-600">
-                            {{ errors.date_from }}
-                        </div>
-                    </div>
+.overflow-x-auto::-webkit-scrollbar-thumb {
+    background: #c7d2fe;
+    border-radius: 10px;
+}
 
-                    <!-- تاريخ إلى -->
-                    <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-1">
-                            إلى تاريخ
-                        </label>
-                        <input 
-                            type="date" 
-                            v-model="filterForm.date_to"
-                            class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                            :class="{ 'border-red-500': errors?.date_to }"
-                        />
-                        <div v-if="errors?.date_to" class="mt-1 text-xs text-red-600">
-                            {{ errors.date_to }}
-                        </div>
-                    </div>
+.overflow-x-auto::-webkit-scrollbar-thumb:hover {
+    background: #a5b4fc;
+}
 
-                    <!-- زر البحث -->
-                    <div class="flex items-end">
-                        <button 
-                            @click="generateReport"
-                            class="w-full px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition duration-200 flex items-center justify-center gap-2"
-                            :disabled="filterForm.processing"
-                        >
-                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                            </svg>
-                            {{ filterForm.processing ? 'جاري البحث...' : 'عرض التقرير' }}
-                        </button>
-                    </div>
-                </div>
+/* Element Plus Overrides */
+:deep(.el-select) {
+    width: 100%;
+}
 
-                <!-- رسائل الخطأ العامة -->
-                <div v-if="hasErrors" class="mt-4 p-3 bg-red-50 border border-red-200 rounded-lg">
-                    <p v-if="errors?.to" class="text-sm text-red-600">{{ errors.to }}</p>
-                    <p v-if="errors?.from" class="text-sm text-red-600">{{ errors.from }}</p>
-                </div>
-            </div>
+:deep(.el-input__wrapper) {
+    border-radius: 0.75rem;
+    background-color: #f9fafb;
+    transition: all 0.2s ease;
+    box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+}
 
-            <!-- محتوى التقرير -->
-            <div v-if="showReport && attendanceReports.length > 0" class="space-y-6">
-                <!-- معلومات التقرير -->
-                <div class="bg-white rounded-xl shadow-md p-4">
-                    <div class="flex items-center justify-between">
-                        <div class="flex items-center gap-4">
-                            <span class="px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-sm">
-                                {{ filterForm.student_id == 0 ? 'تقرير شامل' : 'تقرير طالب' }}
-                            </span>
-                            <span class="text-sm text-gray-600">
-                                الفترة: {{ formatDate(filterForm.date_from) }} - {{ formatDate(filterForm.date_to) }}
-                            </span>
-                        </div>
-                        <button 
-                            @click="exportReport"
-                            class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition duration-200 flex items-center gap-2"
-                        >
-                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-                            </svg>
-                            تصدير CSV
-                        </button>
-                    </div>
-                </div>
+:deep(.el-input__wrapper:hover) {
+    background-color: #ffffff;
+    box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+}
 
-                <!-- بطاقات الإحصائيات السريعة (للتقرير الشامل) -->
-                <div v-if="filterForm.student_id == 0" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-                    <div class="bg-white rounded-xl shadow-md p-5">
-                        <div class="flex items-center justify-between">
-                            <div>
-                                <p class="text-sm text-gray-600">عدد الطلاب</p>
-                                <p class="text-2xl font-bold text-gray-800">{{ generalStats.total_students }}</p>
-                            </div>
-                            <div class="bg-blue-100 p-3 rounded-lg">
-                                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
-                                </svg>
-                            </div>
-                        </div>
-                    </div>
+:deep(.el-input__wrapper.is-focus) {
+    box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.2), 0 1px 2px 0 rgb(0 0 0 / 0.05);
+}
 
-                    <div class="bg-white rounded-xl shadow-md p-5">
-                        <div class="flex items-center justify-between">
-                            <div>
-                                <p class="text-sm text-gray-600">نسبة الحضور</p>
-                                <p class="text-2xl font-bold text-green-600">{{ generalStats.average_attendance }}%</p>
-                            </div>
-                            <div class="bg-green-100 p-3 rounded-lg">
-                                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-5m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                </svg>
-                            </div>
-                        </div>
-                    </div>
+:deep(.el-date-editor) {
+    width: 100%;
+}
 
-                    <div class="bg-white rounded-xl shadow-md p-5">
-                        <div class="flex items-center justify-between">
-                            <div>
-                                <p class="text-sm text-gray-600">إجمالي الحضور</p>
-                                <p class="text-2xl font-bold text-blue-600">{{ generalStats.total_present }}</p>
-                            </div>
-                            <div class="bg-blue-100 p-3 rounded-lg">
-                                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                                </svg>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="bg-white rounded-xl shadow-md p-5">
-                        <div class="flex items-center justify-between">
-                            <div>
-                                <p class="text-sm text-gray-600">إجمالي الغياب</p>
-                                <p class="text-2xl font-bold text-red-600">{{ generalStats.total_absent }}</p>
-                            </div>
-                            <div class="bg-red-100 p-3 rounded-lg">
-                                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636" />
-                                </svg>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- بطاقات إحصائيات الطالب (للتقرير الفردي) -->
-                <div v-else-if="selectedStudentReport" class="grid grid-cols-1 md:grid-cols-4 gap-4">
-                    <div class="bg-gradient-to-br from-blue-50 to-blue-100 rounded-xl shadow-md p-5">
-                        <p class="text-sm text-gray-600">إجمالي الأيام</p>
-                        <p class="text-2xl font-bold text-blue-600">{{ selectedStudentReport.total_days }}</p>
-                    </div>
-                    <div class="bg-gradient-to-br from-green-50 to-green-100 rounded-xl shadow-md p-5">
-                        <p class="text-sm text-gray-600">أيام الحضور</p>
-                        <p class="text-2xl font-bold text-green-600">{{ selectedStudentReport.present_days }}</p>
-                    </div>
-                    <div class="bg-gradient-to-br from-red-50 to-red-100 rounded-xl shadow-md p-5">
-                        <p class="text-sm text-gray-600">أيام الغياب</p>
-                        <p class="text-2xl font-bold text-red-600">{{ selectedStudentReport.absent_days }}</p>
-                    </div>
-                    <div class="bg-gradient-to-br from-purple-50 to-purple-100 rounded-xl shadow-md p-5">
-                        <p class="text-sm text-gray-600">نسبة الحضور</p>
-                        <p class="text-2xl font-bold text-purple-600">{{ selectedStudentReport.attendance_rate }}%</p>
-                    </div>
-                </div>
-
-                <!-- جدول التقرير الشامل -->
-                <div v-if="filterForm.student_id == 0" class="bg-white rounded-xl shadow-md overflow-hidden">
-                    <div class="px-6 py-4 bg-gray-50 border-b">
-                        <h3 class="text-lg font-semibold text-gray-800">📋 ملخص حضور الطلاب</h3>
-                    </div>
-                    <div class="overflow-x-auto">
-                        <table class="min-w-full divide-y divide-gray-200">
-                            <thead class="bg-gray-50">
-                                <tr>
-                                    <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">#</th>
-                                    <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">الطالب</th>
-                                    <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">أيام الحضور</th>
-                                    <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">أيام الغياب</th>
-                                    <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">نسبة الحضور</th>
-                                </tr>
-                            </thead>
-                            <tbody class="bg-white divide-y divide-gray-200">
-                                <tr v-for="(student, index) in attendanceReports" :key="student.id" class="hover:bg-gray-50">
-                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                        {{ index + 1 }}
-                                    </td>
-                                    <td class="px-6 py-4 whitespace-nowrap">
-                                        <div class="text-sm font-medium text-gray-900">{{ student.name }}</div>
-                                    </td>
-                                  
-                                    <td class="px-6 py-4 whitespace-nowrap">
-                                        <div class="text-sm text-green-600 font-semibold">{{ student.present_days }}</div>
-                                    </td>
-                                    <td class="px-6 py-4 whitespace-nowrap">
-                                        <div class="text-sm text-red-600 font-semibold">{{ student.absent_days }}</div>
-                                    </td>
-                                    <td class="px-6 py-4 whitespace-nowrap">
-                                        <div class="flex items-center gap-3">
-                                            <span class="text-sm font-semibold"
-                                                :class="{
-                                                    'text-green-600': student.attendance_rate >= 75,
-                                                    'text-yellow-600': student.attendance_rate >= 50 && student.attendance_rate < 75,
-                                                    'text-red-600': student.attendance_rate < 50
-                                                }">
-                                                {{ student.attendance_rate }}%
-                                            </span>
-                                            <div class="w-16 bg-gray-200 rounded-full h-1.5">
-                                                <div :style="`width: ${student.attendance_rate}%`" 
-                                                    class="h-1.5 rounded-full"
-                                                    :class="{
-                                                        'bg-green-500': student.attendance_rate >= 75,
-                                                        'bg-yellow-500': student.attendance_rate >= 50 && student.attendance_rate < 75,
-                                                        'bg-red-500': student.attendance_rate < 50
-                                                    }">
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-
-                <!-- سجل الحضور التفصيلي للطالب -->
-                <div v-else-if="selectedStudentReport" class="bg-white rounded-xl shadow-md overflow-hidden">
-                    <div class="px-6 py-4 bg-gray-50 border-b">
-                        <h3 class="text-lg font-semibold text-gray-800">📅 سجل الحضور التفصيلي</h3>
-                        <p class="text-sm text-gray-600 mt-1">
-                            عرض تفاصيل حضور الطالب للفترة من {{ formatDate(filterForm.date_from) }} إلى {{ formatDate(filterForm.date_to) }}
-                        </p>
-                    </div>
-                    <div class="overflow-x-auto">
-                        <table class="min-w-full divide-y divide-gray-200">
-                            <thead class="bg-gray-50">
-                                <tr>
-                                    <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">#</th>
-                                    <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">التاريخ</th>
-                                    <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">الحالة</th>
-                                    <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">اليوم</th>
-                                </tr>
-                            </thead>
-                            <tbody class="bg-white divide-y divide-gray-200">
-                                <tr v-for="(record, index) in selectedStudentReport.attendance_records" :key="record.id">
-                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                        {{ index + 1 }}
-                                    </td>
-                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                                        {{ formatDate(record.attendence_date) }}
-                                    </td>
-                                    <td class="px-6 py-4 whitespace-nowrap">
-                                        <span class="px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full"
-                                            :class="record.attendence_status == 1 ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'">
-                                            {{ record.attendence_status == 1 ? 'حاضر' : 'غائب' }}
-                                        </span>
-                                    </td>
-                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                        {{ new Date(record.attendence_date).toLocaleDateString('ar-EG', { weekday: 'long' }) }}
-                                    </td>
-                                </tr>
-                                <tr v-if="selectedStudentReport.attendance_records.length === 0">
-                                    <td colspan="4" class="px-6 py-8 text-center text-sm text-gray-500">
-                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 mx-auto text-gray-400 mb-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                                        </svg>
-                                        لا توجد سجلات حضور لهذه الفترة
-                                    </td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            </div>
-
-            <!-- رسالة عدم وجود بيانات -->
-            <div v-else-if="showReport" class="bg-white rounded-xl shadow-md p-12 text-center">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-16 w-16 mx-auto text-gray-400 mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                </svg>
-                <h3 class="text-lg font-semibold text-gray-700 mb-2">لا توجد بيانات</h3>
-                <p class="text-gray-500">لا توجد سجلات حضور للفترة المحددة</p>
-            </div>
-        </div>
-    </DashboardLayouts>
-</template>
+:deep(.el-date-editor .el-input__wrapper) {
+    border-radius: 0.75rem;
+}
+</style>

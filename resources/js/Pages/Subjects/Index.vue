@@ -156,28 +156,9 @@
                   </svg>
                 </div>
               </th>
-              <th class="px-6 py-3 text-right text-xs font-medium text-gray-700 dark:text-gray-300 uppercase tracking-wider">
-                الصف / الشعبة
-              </th>
-              <th class="px-6 py-3 text-right text-xs font-medium text-gray-700 dark:text-gray-300 uppercase tracking-wider">
-                المعلم المسؤول
-              </th>
-              <th class="px-6 py-3 text-right text-xs font-medium text-gray-700 dark:text-gray-300 uppercase tracking-wider cursor-pointer" @click="sortBy('weekly_hours')">
-                <div class="flex items-center  gap-1">
-                  الحصص
-                  <svg v-if="sortColumn === 'weekly_hours'" class="w-4 h-4" :class="{ 'rotate-180': sortDirection === 'desc' }" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7"/>
-                  </svg>
-                </div>
-              </th>
-              <th class="px-6 py-3 text-right text-xs font-medium text-gray-700 dark:text-gray-300 uppercase tracking-wider cursor-pointer" @click="sortBy('status')">
-                <div class="flex items-center  gap-1">
-                  الحالة
-                  <svg v-if="sortColumn === 'status'" class="w-4 h-4" :class="{ 'rotate-180': sortDirection === 'desc' }" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7"/>
-                  </svg>
-                </div>
-              </th>
+        
+             
+             
               <th class="px-6 py-3 text-right text-xs font-medium text-gray-700 dark:text-gray-300 uppercase tracking-wider">
                 الإجراءات
               </th>
@@ -205,85 +186,20 @@
               </td>
 
               <!-- Grade & Section -->
-              <td class="px-6 py-4">
-                <div class="text-right">
-                  <div class="text-sm font-medium text-gray-900 dark:text-white">
-                    {{ subject.grade?.name || 'غير محدد' }}
-                  </div>
-                  <div class="text-xs text-gray-500 dark:text-gray-400">
-                    {{ subject.section?.name || 'غير محدد' }}
-                  </div>
-                </div>
-              </td>
+         
 
               <!-- Teacher -->
-              <td class="px-6 py-4">
-                <div class="flex items-center gap-3">
-                  <div v-if="subject.teacher" class="flex-shrink-0">
-                    <div class="w-8 h-8 rounded-full bg-gradient-to-r from-blue-500 to-purple-500 flex items-center justify-center">
-                      <span class="text-white text-xs font-bold">
-                        {{ getInitials(subject.teacher.user?.name) }}
-                      </span>
-                    </div>
-                  </div>
-                  <div>
-                    <div class="text-sm font-medium text-gray-900 dark:text-white">
-                      {{ subject.teacher?.user?.name || 'غير معين' }}
-                    </div>
-                    <div v-if="subject.teacher" class="text-xs text-gray-500 dark:text-gray-400">
-                      {{ subject.teacher.specialization || 'تخصص' }}
-                    </div>
-                  </div>
-                </div>
-              </td>
+              
 
               <!-- Weekly Hours -->
-              <td class="px-6 py-4">
-                <div class="text-right">
-                  <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full" :class="getHoursColor(subject.weekly_hours)">
-                    <span class="text-sm font-medium">{{ subject.weekly_hours }}</span>
-                    <span class="text-xs">حصه/أسبوع</span>
-                  </div>
-                </div>
-              </td>
+        
 
               <!-- Status -->
-              <td class="px-6 py-4">
-                <div class="text-right">
-                  <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium" :class="getStatusClasses(subject.status)">
-                    <span class="w-2 h-2 rounded-full mr-2" :class="getStatusDotClass(subject.status)"></span>
-                    {{ getStatusText(subject.status) }}
-                  </span>
-                </div>
-              </td>
 
               <!-- Actions -->
               <td class="px-6 py-4">
                 <div class="flex items-center  gap-2">
-                  <a :href="route('monthlymarks.show',subject.id)">
-                     <button 
-                    class="p-2 text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded-lg transition-colors"
-                    title=" ادخال الدرجات الشهرية"
-                  >
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
-                    </svg>
-                  </button>
-
-                  </a>
-                   <a :href="route('monthlymarks.show',subject.id)">
-                     <button 
-                    class="p-2 text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded-lg transition-colors"
-                    title=" عرض الدرجات الشهرية"
-                  >
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
-                    </svg>عرض الدرجات الشهري
-                  </button>
-
-                  </a>
+                
                  
                   
                   <button 

@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Builder;
 use App\Models\Subject;
 use App\Models\Section;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\Auth;
 
 class Teacher extends Model
@@ -25,6 +26,13 @@ class Teacher extends Model
     public function user()
     {
         return $this->belongsTo(User::class);
+    }
+     public function timetableSlots(): HasMany
+    {
+        return $this->hasMany(TimetableSlot::class);
+    }
+    public function teacherSubjects(){
+        return $this->hasMany(SubjectAssignment::class);
     }
     // public function sections()
     // {

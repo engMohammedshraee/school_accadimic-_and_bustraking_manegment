@@ -136,7 +136,7 @@ class BusController extends Controller
         //     ->whereNull('read_at')
         //     ->take(10)
         //     ->get();
-        return inertia('Buses/Map', [
+        return inertia::render('Buses/Map', [
             'bus' => [
                 'id'        => $bus->id,
                 'bus_number' => $bus->bus_number,

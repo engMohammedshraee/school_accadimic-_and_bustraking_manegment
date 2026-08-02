@@ -35,8 +35,8 @@ class School extends Authenticatable
 
     protected $casts = [
         'password' => 'hashed',
-        // 'longitude' => 'decimal:11,8',
-        // 'latitude' => 'decimal:11,8',
+        'longitude' => 'decimal:8',
+        'latitude' => 'decimal:8',
         'status' => 'string'
     ];
 

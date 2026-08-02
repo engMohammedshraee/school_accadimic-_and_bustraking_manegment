@@ -18,13 +18,13 @@ return new class extends Migration
             $table->string('phone', 20)->nullable()->unique();
             $table->string('address', 255)->nullable();
             // $table->string('password');
-            $table->decimal('longitude', 10, 8)->nullable();
+            $table->decimal('longitude', 11, 8)->nullable();
             $table->decimal('latitude', 10, 8)->nullable();
             $table->string('logo_image')->nullable();
             //العام الدراسي المطلوب البحث فيه سواء على نتيجة او شي معين
-            $table->string('current_session')->nullable();
+            // $table->string('current_session')->nullable();
             //العام الدراسي لهذي السنه التي نحن فيها
-            $table->string('academic_year')->nullable();
+            $table->string('accademic_year')->nullable();//2025-2026
             $table->date('start_first_term')->nullable();
             $table->date('end_first_term')->nullable();
             $table->date('start_second_term')->nullable();

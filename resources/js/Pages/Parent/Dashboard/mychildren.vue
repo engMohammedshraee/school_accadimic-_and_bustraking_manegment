@@ -245,7 +245,7 @@ const props = defineProps({
                                         عمليات
                                         <template #dropdown>
                                             <el-dropdown-menu dir="rtl">
-                                                <el-dropdown-item><a href="#"
+                                                <el-dropdown-item><a :href="route('school.buses.map', student.bus_id)"
                                                         class="p-2 text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/30 rounded-xl transition-colors duration-300"
                                                         title="عرض التفاصيل">
                                                         <svg class="w-5 h-5" fill="none" stroke="currentColor"
@@ -255,8 +255,8 @@ const props = defineProps({
                                                             <path stroke-linecap="round" stroke-linejoin="round"
                                                                 stroke-width="2"
                                                                 d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                                                        </svg> </a>عرض
-                                                    الطالب</el-dropdown-item>
+                                                        </svg> </a>
+                                                    عرض موقع الباص</el-dropdown-item>
                                                 <el-dropdown-item><a :href="route(
                                                     'mychildren.show', student.id
                                                 )"
